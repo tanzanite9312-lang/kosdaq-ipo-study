@@ -2,3 +2,6 @@ data/cache_38/
 data/*.log
 __pycache__/
 output/dashboard/db/
+.env
+*.token.json
+.kis_token.json
