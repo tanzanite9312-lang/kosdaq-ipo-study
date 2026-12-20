@@ -4,96 +4,92 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>코스닥 신규상장 첫날 주가</title>
-<meta name="claude:search" content="2018년 이후 코스닥 신규상장 종목의 상장 첫날 시초가, 장중 고가, 종가와 이후 수익률을 공모가 대비로 정리한 데이터 리포트. 제도 변경 전후 비교, 상장 후 경과일별 수익률 선 그래프, 종목별 산점도, 첫날 1분 단위 흐름, 반도체 장비 업종 종목표를 보여준다. 공모주, IPO 새내기주 분석 페이지.">
+<meta name="claude:search" content="2018년 이후 코스닥 신규상장 종목의 상장 첫날 시초가, 장중 고가, 종가와 이후 수익률을 공모가 대비로 정리한 데이터 리포트. 제도 변경 전후 비교 선 그래프, 종목별 산점도, 최근 상장 종목의 첫날 1분 흐름과 최고가 시각, 반도체 장비 업종 종목표. 공모주, IPO 새내기주 분석.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;800&family=Noto+Sans+KR:wght@400;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffe3dc,#1c1512);--card:light-dark(#fff1ec,#261d19);--ink:light-dark(#1a1817,#f3e9e4);--mut:light-dark(#5e5450,#b9aca6);--line:light-dark(#e9c4b8,#44352f);--teal:light-dark(#0d7680,#3fb3bd);--claret:light-dark(#990f3d,#e0507f);--grey:light-dark(#b8a59e,#6d5f59)}
+:root{color-scheme:light dark;--bg:light-dark(#fbfaf8,#141414);--ink:light-dark(#141414,#ecebe7);--mut:light-dark(#6b6a66,#9b9a95);--faint:light-dark(#b9b7b1,#55544f);--line:light-dark(#e2e0da,#2d2d2a);--band:light-dark(#efede8,#232321);--acc:light-dark(#c8331f,#ff6a50)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Libre Franklin","Noto Sans KR",system-ui,sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
-main{max-width:1240px;margin:0 auto;padding:28px 20px 60px}
-h1{font-weight:800;font-size:clamp(28px,4.6vw,48px);line-height:1.12;margin:0 0 12px;max-width:22em;letter-spacing:-.01em}
-h2{font-weight:800;font-size:clamp(20px,2.6vw,26px);line-height:1.2;margin:0 0 6px}
-.sub{color:var(--mut);margin:0 0 18px;max-width:62ch}
-.lede{font-size:17px;max-width:62ch;margin:0 0 24px}
-section{margin-top:44px}
-.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:2px;background:var(--line);border-block:2px solid var(--ink)}
-.fig{background:var(--bg);padding:14px 16px 16px}
-.fig .k{color:var(--mut);font-size:14px}
-.fig .v{font-weight:800;font-size:clamp(30px,4vw,44px);line-height:1.1;margin:4px 0}
-.fig .c{font-size:14px;color:var(--mut)}
-.up{color:var(--teal)}.dn{color:var(--claret)}
-.chart{position:relative;min-height:320px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
+main{max-width:1080px;margin:0 auto;padding:40px 20px 72px}
+h1{font-weight:700;font-size:clamp(28px,4.4vw,44px);line-height:1.18;margin:0 0 16px;max-width:20em;letter-spacing:-.02em}
+h2{font-weight:700;font-size:clamp(19px,2.3vw,23px);line-height:1.3;margin:0 0 4px;letter-spacing:-.01em}
+p{margin:0}
+.lede{font-size:17px;max-width:58ch;color:var(--ink)}
+.acc{color:var(--acc)}
+.cap{font-size:13px;color:var(--mut);margin-top:8px;max-width:70ch}
+section{margin-top:64px}
+section.tight{margin-top:40px}
+hr{border:0;border-top:1px solid var(--ink);margin:56px 0 0}
+.chart{position:relative;min-height:300px;margin-top:14px}
 .chart svg{display:block;width:100%;overflow:visible}
-.chart text{fill:var(--mut);font-size:13px;font-family:inherit}
+.chart text{fill:var(--mut);font-size:12px;font-family:inherit}
 .grid line{stroke:var(--line)}.grid .domain{display:none}
-.axis .domain{stroke:var(--mut)}.axis line{stroke:none}
-.tip{position:absolute;pointer-events:none;background:var(--card);border:1px solid var(--line);box-shadow:0 4px 14px rgb(0 0 0/.15);padding:8px 10px;font-size:13px;white-space:nowrap;z-index:2}
-.tip b{display:block}
-.legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin:0 0 10px;font-size:14px}
-.legend button{background:none;border:0;color:inherit;font:inherit;padding:8px 2px;min-height:44px;display:inline-flex;align-items:center;gap:8px;cursor:pointer}
-.legend button:focus-visible{outline:2px solid var(--teal)}
-.legend button[aria-pressed=true]{text-decoration:underline}
-.sw{width:18px;height:3px;display:inline-block}
-.dot{width:10px;height:10px;border-radius:50%;display:inline-block}
-.scroll{overflow-x:auto}
+.axis .domain{stroke:var(--faint)}.axis line{stroke:none}
+.tip{position:absolute;pointer-events:none;background:var(--bg);border:1px solid var(--ink);padding:6px 9px;font-size:13px;white-space:nowrap;z-index:2}
+.tip strong{font-weight:500;display:block}
+.legend{display:flex;flex-wrap:wrap;gap:0 18px;margin-top:10px;font-size:14px;color:var(--mut)}
+.legend button{background:none;border:0;color:inherit;font:inherit;padding:10px 0;min-height:44px;display:inline-flex;align-items:center;gap:8px;cursor:pointer}
+.legend button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.legend button[aria-pressed=true]{color:var(--ink);text-decoration:underline}
+.sw{width:20px;height:0;border-top:2.5px solid;display:inline-block}
+.scroll{overflow-x:auto;margin-top:14px}
 table{border-collapse:collapse;width:100%;font-size:14px}
-th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
-th{font-weight:600;color:var(--mut);border-bottom:2px solid var(--ink)}
+th,td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th{font-weight:500;color:var(--mut);border-bottom:1px solid var(--ink)}
 th:first-child,td:first-child,.l{text-align:left}
-.tall{max-height:560px;overflow:auto}
+tr.me td{color:var(--acc);font-weight:500}
+.tall{max-height:520px;overflow:auto}
 .tall th{position:sticky;top:0;background:var(--bg)}
-details{margin-top:48px;color:var(--mut);font-size:15px;border-top:2px solid var(--ink);padding-top:12px}
-summary{cursor:pointer;font-weight:600;color:var(--ink);min-height:44px;display:flex;align-items:center}
-details li{margin-bottom:6px}
-.note{font-size:13px;color:var(--mut);margin-top:8px}
-#status{color:var(--mut)}
-@media(max-width:600px){table{font-size:13px}}
+.minis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:28px 32px;margin-top:18px}
+.mini h3{font-size:15px;font-weight:500;margin:0;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.mini h3 span{color:var(--mut);font-weight:400;font-size:13px}
+.mini .chart{min-height:190px;margin-top:4px}
+.mini p{font-size:14px;color:var(--mut);margin-top:4px}
+details{margin-top:56px;font-size:14px;color:var(--mut);border-top:1px solid var(--line);padding-top:6px}
+summary{cursor:pointer;color:var(--ink);min-height:44px;display:flex;align-items:center}
+details ul{padding-left:18px;margin:4px 0 0}
+details li{margin-bottom:4px}
+@media(max-width:600px){table{font-size:13px}main{padding-top:28px}}
 </style>
 </head>
 <body>
 <main>
   <header>
     <h1 id="headline">코스닥 신규상장 첫날 주가, 2018년부터</h1>
-    <p class="lede" id="lede"><span id="status">데이터를 불러오는 중…</span></p>
+    <p class="lede" id="lede">데이터를 불러오는 중…</p>
   </header>
 
-  <div class="figs" id="figs"></div>
-  <p class="note">현행 제도(2023.6.26 이후 상장) 기준 공모가 대비 중앙값. 괄호 안은 이전 제도와의 차이(%p).</p>
-
-  <section id="path">
-    <h2>상장 직후가 가장 높았고, 시간이 지날수록 낮아졌다</h2>
-    <p class="sub">시초가부터 250거래일 후 종가까지, 공모가 대비 수익률 중앙값. 이름을 누르면 해당 선이 강조됩니다.</p>
+  <section class="tight" id="path">
+    <h2>상장 직후가 가장 높았고, 그 뒤로는 내려왔다</h2>
     <div class="legend" id="path-legend"></div>
     <div class="chart" id="path-chart" role="img" aria-label="제도와 업종별로 상장 후 경과일에 따른 공모가 대비 수익률 중앙값을 보여주는 선 그래프"></div>
+    <p class="cap">공모가 대비 수익률 중앙값. 실선은 코스닥 전체, 점선은 반도체·장비·전자부품 업종. 이름을 누르면 그 선만 남습니다.</p>
   </section>
 
-  <section id="compare">
-    <h2>제도·업종별 비교</h2>
-    <p class="sub">반도체·장비 = 업종명에 반도체, 특수 목적용 기계, 전자부품이 들어간 종목. 수익률은 공모가 대비 중앙값.</p>
+  <section class="tight" id="compare">
     <div class="scroll"><table id="compare-table"><thead><tr><th>구분</th><th>종목 수</th><th>시초가</th><th>장중 고가</th><th>첫날 종가</th><th>종가&gt;시초가</th><th>종가&lt;공모가</th><th>20거래일 후</th><th>120거래일 후</th><th>250거래일 후</th></tr></thead><tbody></tbody></table></div>
-  </section>
-
-  <section id="scatter">
-    <h2>종목별 첫날 종가</h2>
-    <p class="sub">점 하나가 한 종목, 공모가 대비 첫날 종가. 세로 점선이 2023년 6월 26일 제도 변경일.</p>
-    <div class="legend"><span style="display:inline-flex;align-items:center;gap:8px"><i class="dot" style="background:var(--teal)"></i>반도체·장비</span><span style="display:inline-flex;align-items:center;gap:8px"><i class="dot" style="background:var(--grey)"></i>기타</span></div>
-    <div class="chart" id="scatter-chart" role="img" aria-label="상장일별 종목의 첫날 종가 공모가 대비 수익률 산점도"></div>
+    <p class="cap">반도체·장비 업종군(현행 제도)은 색으로 표시했습니다.</p>
   </section>
 
   <section id="minute">
-    <h2>상장 첫날 1분 단위 흐름 (최근 상장)</h2>
-    <p class="sub">1분 데이터는 최근 약 1주일치만 구할 수 있어 최근 상장 종목만 있습니다. 음영이 첫 15분(09:00~09:15). 동그라미는 15분 내 최고, 마름모는 하루 최고 시점.</p>
-    <div class="legend" id="minute-legend"></div>
-    <div class="chart" id="minute-chart" role="img" aria-label="최근 상장 종목의 상장 첫날 1분 단위 공모가 대비 수익률 선 그래프"></div>
-    <div class="scroll"><table id="first15-table"><thead><tr><th>종목</th><th>상장일</th><th>공모가</th><th>시초가</th><th>09:15</th><th>15분 내 최고</th><th>그 시각</th><th>하루 최고(1분 기준)</th><th>그 시각</th><th>종가</th></tr></thead><tbody></tbody></table></div>
+    <h2>첫날 최고가는 몇 시에 나왔나</h2>
+    <p class="cap" style="margin-top:4px">최근 상장 종목의 첫날 1분 흐름. 회색 띠가 첫 15분, 빈 원은 15분 안의 최고점, 채운 원은 하루 최고점입니다. 1분 데이터는 약 1주일만 보관돼서 매일 자동으로 모으는 중입니다.</p>
+    <div class="minis" id="minis"></div>
   </section>
 
-  <section id="semi">
+  <section id="scatter">
+    <h2>제도가 바뀐 뒤 첫날 등락 폭이 훨씬 커졌다</h2>
+    <div class="chart" id="scatter-chart" role="img" aria-label="상장일별 종목의 첫날 종가 공모가 대비 수익률 산점도"></div>
+    <p class="cap">점 하나가 한 종목의 첫날 종가(공모가 대비). 색 점이 반도체·장비·전자부품, 세로 점선이 2023년 6월 26일 제도 변경일.</p>
+  </section>
+
+  <hr>
+  <section class="tight" id="semi" style="margin-top:24px">
     <h2>반도체·장비·전자부품 신규상장 종목</h2>
-    <p class="sub">반도체 장비 업종과 가까운 종목, 최근 상장 순. 수익률은 공모가 대비.</p>
     <div class="scroll tall"><table id="semi-table"><thead><tr><th>종목</th><th>상장일</th><th class="l">업종</th><th>공모가</th><th>기관경쟁률</th><th>시초가</th><th>장중 고가</th><th>첫날 종가</th><th>20거래일 후</th><th>120거래일 후</th></tr></thead><tbody></tbody></table></div>
+    <p class="cap">최근 상장 순. 수익률은 공모가 대비.</p>
   </section>
 
   <details>
@@ -103,9 +99,9 @@ details li{margin-bottom:6px}
       <li>출처: 공모가·시초가·첫날 종가·업종·경쟁률은 38커뮤니케이션, 장중 고가·저가와 이후 일봉은 네이버 차트.</li>
       <li>네이버 일봉은 무상증자 등을 반영한 수정주가라서, 공모가도 같은 비율로 수정해 수익률을 계산했습니다.</li>
       <li>2025년 3월 넥스트레이드 출범 이후 상장 종목은 장중 고가·저가에 정규장 외 거래가 섞였을 수 있습니다.</li>
-      <li>1분 데이터는 각 1분의 마지막 체결가라서, 15분 내 최고값이 실제 장중 최고가보다 낮을 수 있습니다.</li>
+      <li>1분 데이터는 각 1분의 마지막 체결가라서, 1분 기준 최고가가 실제 장중 최고가보다 조금 낮을 수 있습니다.</li>
       <li>제도: 2023년 6월 26일부터 상장 첫날 가격 범위가 공모가의 60~400%. 이전에는 시초가를 공모가의 90~200%에서 정한 뒤 ±30%(공모가 기준 63~260%).</li>
-      <li>투자 판단의 참고 자료이며, 과거 수익률이 앞으로의 수익률을 보장하지 않습니다.</li>
+      <li>과거 수익률이 앞으로의 수익률을 보장하지 않습니다.</li>
     </ul>
   </details>
 </main>
@@ -114,26 +110,24 @@ details li{margin-bottom:6px}
 {
 const $ = (s) => document.querySelector(s);
 const num = (v) => v === '' || v == null || isNaN(+v) ? null : +v;
-const pct = (v, d = 1) => v == null ? '–' : (v > 0 ? '+' : '') + v.toFixed(d) + '%';
+const pct = (v, d = 1) => v == null ? '–' : (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(d) + '%';
 const share = (v) => v == null ? '–' : v.toFixed(0) + '%';
 const won = (v) => v == null ? '–' : Math.round(v).toLocaleString('ko-KR');
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const median = (a) => { const v = a.filter((x) => x != null).sort((x, y) => x - y); if (!v.length) return null; const m = v.length >> 1; return v.length % 2 ? v[m] : (v[m - 1] + v[m]) / 2; };
-const cls = (v) => v == null ? '' : v < 0 ? 'dn' : 'up';
-const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const hm = (v) => `${Math.floor(v / 60)}:${String(v % 60).padStart(2, '0')}`;
 
 const SERIES = [
-  {key: '현행 · 전체', regime: '현행', group: '전체', color: '--claret', dash: null},
-  {key: '현행 · 반도체·장비', regime: '현행', group: '반도체·장비', color: '--claret', dash: '6 4'},
-  {key: '이전 · 전체', regime: '이전', group: '전체', color: '--teal', dash: null},
-  {key: '이전 · 반도체·장비', regime: '이전', group: '반도체·장비', color: '--teal', dash: '6 4'},
+  {key: '현행 · 전체', regime: '현행', group: '전체', color: 'var(--acc)', dash: null},
+  {key: '현행 · 반도체·장비', regime: '현행', group: '반도체·장비', color: 'var(--acc)', dash: '5 4'},
+  {key: '이전 · 전체', regime: '이전', group: '전체', color: 'var(--faint)', dash: null},
+  {key: '이전 · 반도체·장비', regime: '이전', group: '반도체·장비', color: 'var(--faint)', dash: '5 4'},
 ];
 const STEPS = [['시초가', 'ret_open'], ['첫날 종가', 'ret_close'], ['5일', 'ret_d5'], ['20일', 'ret_d20'], ['60일', 'ret_d60'], ['120일', 'ret_d120'], ['250일', 'ret_d250']];
 
 let ipo = [], minute = [], first15 = [];
 const picked = new Set(); let hover = null;
-
-function pick(regime, group) { return ipo.filter((r) => r.regime === regime && (group === '전체' || r.group === group)); }
+const pick = (regime, group) => ipo.filter((r) => r.regime === regime && (group === '전체' || r.group === group));
 function stats(g) {
   return {
     n: g.length,
@@ -146,24 +140,21 @@ function stats(g) {
 
 function drawHeader() {
   const now = stats(pick('현행', '전체')), old = stats(pick('이전', '전체'));
-  const drop = 100 - now.cgo;
-  $('#headline').textContent = `코스닥 새내기주, 시초가는 공모가보다 ${pct(now.open, 0)} 높게 출발했지만 ${Math.round(drop)}%는 시초가 아래에서 마감했다`;
-  $('#lede').textContent = `2023년 6월 26일 상장 첫날 가격 범위가 공모가의 60~400%로 넓어진 뒤 상장한 코스닥 ${now.n}개 종목(스팩 제외)을 보면, 첫날 장중 고가는 공모가의 ${pct(now.high, 0)}까지 올랐지만 종가는 ${pct(now.close, 0)}로 내려왔습니다. 120거래일 뒤 중앙값은 ${pct(now.d120, 0)}입니다. 이전 제도 ${old.n}개 종목과 비교했습니다.`;
-  const figs = [['시초가', now.open, old.open], ['장중 고가', now.high, old.high], ['첫날 종가', now.close, old.close], ['종가가 시초가보다 높은 비율', now.cgo, old.cgo, true], ['120거래일 후', now.d120, old.d120]];
-  $('#figs').innerHTML = figs.map(([k, v, o, isShare]) => {
-    const d = v - o;
-    return `<div class="fig"><div class="k">${esc(k)}</div><div class="v ${isShare ? '' : cls(v)}">${isShare ? share(v) : pct(v, 0)}</div><div class="c">이전 제도 ${isShare ? share(o) : pct(o, 0)} (${d > 0 ? '+' : ''}${d.toFixed(0)}%p)</div></div>`;
-  }).join('');
+  $('#headline').textContent = `코스닥 새내기주는 공모가보다 ${pct(now.open, 0)} 높게 시작했지만, ${Math.round(100 - now.cgo)}%는 시초가보다 낮게 끝났다`;
+  $('#lede').innerHTML = `2023년 6월 26일부터 상장 첫날 가격 범위가 공모가의 60~400%로 넓어졌습니다. 그 뒤 상장한 코스닥 ${now.n}개 종목(스팩 제외)의 중앙값을 보면 장중 고가는 공모가 대비 ${pct(now.high, 0)}까지 갔다가 종가는 ${pct(now.close, 0)}, 120거래일 뒤에는 <span class="acc">${pct(now.d120, 0)}</span>였습니다. 이전 제도에서는 종가 ${pct(old.close, 0)}, 120거래일 뒤 ${pct(old.d120, 0)}였습니다.`;
 }
 
 function drawCompare() {
-  const rows = SERIES.map((s) => [s, stats(pick(s.regime, s.group))]);
-  $('#compare-table tbody').innerHTML = rows.map(([s, t]) => `<tr><td>${esc(s.regime === '현행' ? '현행(2023.6.26~)' : '이전(~2023.6.23)')} · ${esc(s.group)}</td><td>${t.n}</td>${[t.open, t.high, t.close].map((v) => `<td class="${cls(v)}">${pct(v)}</td>`).join('')}<td>${share(t.cgo)}</td><td>${share(t.below)}</td>${[t.d20, t.d120, t.d250].map((v) => `<td class="${cls(v)}">${pct(v)}</td>`).join('')}</tr>`).join('');
+  $('#compare-table tbody').innerHTML = SERIES.map((s) => {
+    const t = stats(pick(s.regime, s.group));
+    const me = s.regime === '현행' && s.group === '반도체·장비';
+    return `<tr${me ? ' class="me"' : ''}><td>${s.regime === '현행' ? '현행' : '이전'} · ${esc(s.group)}</td><td>${t.n}</td>${[t.open, t.high, t.close].map((v) => `<td>${pct(v)}</td>`).join('')}<td>${share(t.cgo)}</td><td>${share(t.below)}</td>${[t.d20, t.d120, t.d250].map((v) => `<td>${pct(v)}</td>`).join('')}</tr>`;
+  }).join('');
 }
 
 function legendPath() {
   const el = $('#path-legend');
-  el.innerHTML = SERIES.map((s, i) => `<button type="button" aria-pressed="false" data-i="${i}"><span class="sw" style="background:${s.dash ? `repeating-linear-gradient(90deg,var(${s.color}) 0 6px,transparent 6px 10px)` : `var(${s.color})`}"></span>${esc(s.key)}</button>`).join('');
+  el.innerHTML = SERIES.map((s, i) => `<button type="button" aria-pressed="false" data-i="${i}"><span class="sw" style="border-color:${s.color};border-top-style:${s.dash ? 'dashed' : 'solid'}"></span>${esc(s.key)}</button>`).join('');
   el.querySelectorAll('button').forEach((b) => {
     const s = SERIES[+b.dataset.i].key;
     b.addEventListener('click', () => { picked.has(s) ? picked.delete(s) : picked.add(s); b.setAttribute('aria-pressed', picked.has(s)); highlight(); });
@@ -177,36 +168,44 @@ function highlight() {
   document.querySelectorAll('#path-chart [data-s]').forEach((p) => {
     const s = p.dataset.s;
     const on = hover ? s === hover : picked.size ? picked.has(s) : true;
-    p.style.opacity = on ? 1 : 0.2;
-    if (p.tagName === 'path') p.style.strokeWidth = (hover === s || picked.has(s)) ? 4 : 2.5;
+    p.style.opacity = on ? 1 : 0.15;
+    if (p.tagName === 'path') p.style.strokeWidth = (hover === s || picked.has(s)) ? 3.5 : 2.2;
   });
 }
+
+function addTip(el) { const t = document.createElement('div'); t.className = 'tip'; t.hidden = true; el.append(t); return t; }
 
 function drawPath() {
   const el = $('#path-chart'); el.innerHTML = '';
   const data = SERIES.map((s) => ({s, pts: STEPS.map(([label, col]) => { const g = pick(s.regime, s.group).map((r) => r[col]).filter((v) => v != null); return {label, v: median(g), n: g.length}; })}));
-  const W = el.clientWidth, H = 340, m = {t: 14, r: 16, b: 30, l: 50};
+  const W = el.clientWidth, H = Math.max(300, Math.min(400, W * 0.42)), m = {t: 12, r: 70, b: 28, l: 46};
   const all = data.flatMap((d) => d.pts.map((p) => p.v)).filter((v) => v != null);
   const y = d3.scaleLinear().domain(d3.extent([0, ...all])).nice().range([H - m.b, m.t]);
-  const x = d3.scalePoint().domain(STEPS.map((s) => s[0])).range([m.l, W - m.r]).padding(0.3);
+  const x = d3.scalePoint().domain(STEPS.map((s) => s[0])).range([m.l, W - m.r]).padding(0.2);
   const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H);
-  svg.append('g').attr('class', 'grid').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(6).tickSize(-(W - m.l - m.r)).tickFormat((v) => v + '%'));
-  svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(0)).attr('y2', y(0)).style('stroke', 'var(--ink)').style('opacity', .5);
+  svg.append('g').attr('class', 'grid').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickSize(-(W - m.l - m.r)).tickFormat((v) => (v > 0 ? '+' : '') + v + '%'));
+  svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(0)).attr('y2', y(0)).style('stroke', 'var(--ink)');
   const ticks = W < 480 ? ['시초가', '첫날 종가', '20일', '120일', '250일'] : STEPS.map((s) => s[0]);
-  svg.append('g').attr('class', 'axis').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).tickValues(ticks).tickSize(0).tickPadding(10));
+  svg.append('g').attr('class', 'axis').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).tickValues(ticks).tickSize(0).tickPadding(10)).select('.domain').remove();
   const line = d3.line().defined((p) => p.v != null).x((p) => x(p.label)).y((p) => y(p.v));
-  for (const d of data) {
-    svg.append('path').attr('data-s', d.s.key).attr('d', line(d.pts)).attr('fill', 'none').style('stroke', `var(${d.s.color})`).style('stroke-width', 2.5).style('stroke-dasharray', d.s.dash);
-    svg.append('g').attr('data-s', d.s.key).selectAll('circle').data(d.pts.filter((p) => p.v != null)).join('circle').attr('cx', (p) => x(p.label)).attr('cy', (p) => y(p.v)).attr('r', 3.5).style('fill', `var(${d.s.color})`);
+  for (const d of [...data].reverse()) {
+    svg.append('path').attr('data-s', d.s.key).attr('d', line(d.pts)).attr('fill', 'none').style('stroke', d.s.color).style('stroke-width', 2.2).style('stroke-dasharray', d.s.dash);
+    const last = d.pts.filter((p) => p.v != null).at(-1);
+    if (last && !d.s.dash) svg.append('text').attr('data-s', d.s.key).attr('x', x(last.label) + 8).attr('y', y(last.v) + 4).text(d.s.regime).style('fill', d.s.color).style('font-size', '13px');
   }
-  const tip = document.createElement('div'); tip.className = 'tip'; tip.hidden = true; el.append(tip);
+  const now = data[0].pts;
+  svg.append('g').selectAll('circle').data(now.filter((p) => p.v != null)).join('circle').attr('data-s', SERIES[0].key).attr('cx', (p) => x(p.label)).attr('cy', (p) => y(p.v)).attr('r', 3.5).style('fill', 'var(--acc)');
+  const p0 = now[0], p1 = now[1];
+  if (p0.v != null && W > 420) svg.append('text').attr('x', x(p0.label) + 8).attr('y', y(p0.v) - 6).text(pct(p0.v, 0)).style('fill', 'var(--acc)').style('font-size', '13px');
+  if (p1.v != null && W > 420) svg.append('text').attr('x', x(p1.label) + 8).attr('y', y(p1.v) - 6).text(pct(p1.v, 0)).style('fill', 'var(--acc)').style('font-size', '13px');
+  const tip = addTip(el);
   svg.append('rect').attr('x', m.l).attr('y', m.t).attr('width', W - m.l - m.r).attr('height', H - m.t - m.b).attr('fill', 'transparent')
     .on('pointermove', (ev) => {
       const [px] = d3.pointer(ev);
       const label = STEPS.map((s) => s[0]).reduce((a, b) => Math.abs(x(b) - px) < Math.abs(x(a) - px) ? b : a);
-      tip.innerHTML = `<b>${esc(label === '시초가' || label === '첫날 종가' ? label : label + ' 후 종가')}</b>` + data.map((d) => { const p = d.pts.find((q) => q.label === label); return `<div>${esc(d.s.key)}: ${pct(p.v)} (${p.n}종목)</div>`; }).join('');
+      tip.innerHTML = `<strong>${esc(label === '시초가' || label === '첫날 종가' ? label : label + ' 후 종가')}</strong>` + data.map((d) => { const p = d.pts.find((q) => q.label === label); return `<div>${esc(d.s.key)} ${pct(p.v)} <span style="color:var(--mut)">(${p.n})</span></div>`; }).join('');
       tip.hidden = false;
-      tip.style.left = Math.max(0, Math.min(x(label) + 12, W - tip.offsetWidth - 4)) + 'px'; tip.style.top = '6px';
+      tip.style.left = Math.max(0, Math.min(x(label) + 12, W - tip.offsetWidth - 4)) + 'px'; tip.style.top = '4px';
     }).on('pointerleave', () => { tip.hidden = true; });
   highlight();
 }
@@ -216,75 +215,71 @@ function drawScatter() {
   const parse = d3.utcParse('%Y-%m-%d');
   const rows = ipo.filter((r) => r.ret_close != null).map((r) => ({...r, dt: parse(r.list_date)}))
     .sort((a, b) => (a.group === '반도체·장비') - (b.group === '반도체·장비'));
-  const W = el.clientWidth, H = 360, m = {t: 12, r: 16, b: 30, l: 50};
+  const W = el.clientWidth, H = Math.max(280, Math.min(380, W * 0.4)), m = {t: 10, r: 10, b: 28, l: 46};
   const x = d3.scaleUtc().domain(d3.extent(rows, (r) => r.dt)).range([m.l, W - m.r]);
   const y = d3.scaleLinear().domain(d3.extent([0, ...rows.map((r) => r.ret_close)])).nice().range([H - m.b, m.t]);
   const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H);
-  svg.append('g').attr('class', 'grid').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(6).tickSize(-(W - m.l - m.r)).tickFormat((v) => v + '%'));
-  svg.append('g').attr('class', 'axis').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(Math.max(3, Math.floor(W / 90))).tickFormat(d3.utcFormat('%Y')).tickPadding(8));
-  svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(0)).attr('y2', y(0)).style('stroke', 'var(--ink)').style('opacity', .5);
+  svg.append('g').attr('class', 'grid').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickSize(-(W - m.l - m.r)).tickFormat((v) => (v > 0 ? '+' : '') + v + '%'));
+  svg.append('g').attr('class', 'axis').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(Math.max(3, Math.floor(W / 90))).tickFormat(d3.utcFormat('%Y')).tickPadding(8)).select('.domain').remove();
+  svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(0)).attr('y2', y(0)).style('stroke', 'var(--ink)');
   const cut = parse('2023-06-26');
-  svg.append('line').attr('x1', x(cut)).attr('x2', x(cut)).attr('y1', m.t).attr('y2', H - m.b).style('stroke', 'var(--ink)').style('stroke-dasharray', '4 4');
+  svg.append('line').attr('x1', x(cut)).attr('x2', x(cut)).attr('y1', m.t).attr('y2', H - m.b).style('stroke', 'var(--ink)').style('stroke-dasharray', '3 3');
+  svg.append('text').attr('x', x(cut) + 6).attr('y', m.t + 12).text('2023.6.26').style('fill', 'var(--ink)');
   svg.append('g').selectAll('circle').data(rows).join('circle').attr('cx', (r) => x(r.dt)).attr('cy', (r) => y(r.ret_close))
-    .attr('r', (r) => r.group === '반도체·장비' ? 4 : 2.8).style('fill', (r) => r.group === '반도체·장비' ? 'var(--teal)' : 'var(--grey)').style('opacity', (r) => r.group === '반도체·장비' ? .95 : .7);
-  const tip = document.createElement('div'); tip.className = 'tip'; tip.hidden = true; el.append(tip);
+    .attr('r', (r) => r.group === '반도체·장비' ? 3.8 : 2.6).style('fill', (r) => r.group === '반도체·장비' ? 'var(--acc)' : 'var(--faint)');
+  const tip = addTip(el);
   const del = d3.Delaunay.from(rows, (r) => x(r.dt), (r) => y(r.ret_close));
   svg.append('rect').attr('x', m.l).attr('y', m.t).attr('width', W - m.l - m.r).attr('height', H - m.t - m.b).attr('fill', 'transparent')
     .on('pointermove', (ev) => {
       const [px, py] = d3.pointer(ev); const r = rows[del.find(px, py)];
-      tip.innerHTML = `<b>${esc(r.name)} · ${esc(r.list_date)}</b><div>공모가 ${won(r.offer)}원 · 시초가 ${pct(r.ret_open)} · 종가 ${pct(r.ret_close)}</div><div>${esc(r.sector)}</div>`;
+      tip.innerHTML = `<strong>${esc(r.name)} · ${esc(r.list_date)}</strong><div>공모가 ${won(r.offer)}원, 시초가 ${pct(r.ret_open)}, 종가 ${pct(r.ret_close)}</div><div style="color:var(--mut)">${esc(r.sector)}</div>`;
       tip.hidden = false;
       tip.style.left = Math.max(0, Math.min(x(r.dt) + 12, W - tip.offsetWidth - 4)) + 'px';
       tip.style.top = Math.max(0, y(r.ret_close) - tip.offsetHeight - 10) + 'px';
     }).on('pointerleave', () => { tip.hidden = true; });
 }
 
-const MCOL = ['--claret', '--teal', '--mut', '--grey'];
-function drawMinute() {
-  const el = $('#minute-chart'); el.innerHTML = '';
-  const names = [...new Set(minute.map((r) => r.name))];
-  $('#minute-legend').innerHTML = names.map((n, i) => `<span style="display:inline-flex;align-items:center;gap:8px"><i class="sw" style="background:var(${MCOL[i % 4]})"></i>${esc(n)}</span>`).join('');
-  const W = el.clientWidth, H = 320, m = {t: 12, r: 16, b: 30, l: 50};
-  const x = d3.scaleLinear().domain([540, 930]).range([m.l, W - m.r]);
-  const y = d3.scaleLinear().domain(d3.extent([0, ...minute.map((r) => r.ret)])).nice().range([H - m.b, m.t]);
-  const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H);
-  svg.append('rect').attr('x', x(540)).attr('width', x(555) - x(540)).attr('y', m.t).attr('height', H - m.t - m.b).style('fill', 'var(--line)');
-  svg.append('g').attr('class', 'grid').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(6).tickSize(-(W - m.l - m.r)).tickFormat((v) => v + '%'));
-  const hm = (v) => `${Math.floor(v / 60)}:${String(v % 60).padStart(2, '0')}`;
-  svg.append('g').attr('class', 'axis').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).tickValues(W < 500 ? [540, 660, 780, 900] : [540, 600, 660, 720, 780, 840, 900]).tickFormat(hm).tickPadding(8));
-  svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(0)).attr('y2', y(0)).style('stroke', 'var(--ink)').style('opacity', .5);
-  const line = d3.line().x((r) => x(r.t)).y((r) => y(r.ret));
-  names.forEach((n, i) => {
-    const rs = minute.filter((r) => r.name === n), c = `var(${MCOL[i % 4]})`;
-    svg.append('path').attr('d', line(rs)).attr('fill', 'none').style('stroke', c).style('stroke-width', 2);
+function drawMinis() {
+  const box = $('#minis');
+  const items = [...first15].sort((a, b) => b.date.localeCompare(a.date));
+  box.innerHTML = items.map((r, i) => `<div class="mini"><h3>${esc(r.name)} <span>${esc(r.date)} · 공모가 ${won(r.offer)}원</span></h3><div class="chart" id="mini-${i}" role="img" aria-label="${esc(r.name)} 상장 첫날 1분 흐름"></div><p>시초가 ${pct((r.day_open / r.offer - 1) * 100, 0)}. 15분 안 최고는 <span class="acc">${esc(r.high_15m_time)}</span> ${pct((r.high_15m / r.offer - 1) * 100, 0)}, 하루 최고는 <span class="acc">${esc(r.day_high_1m_time)}</span> ${pct((r.day_high_1m / r.offer - 1) * 100, 0)}. 종가 ${pct((r.day_close / r.offer - 1) * 100, 0)}.</p></div>`).join('');
+  const lo = Math.min(0, ...minute.map((r) => r.ret)), hi = Math.max(...minute.map((r) => r.ret));
+  items.forEach((it, i) => {
+    const el = $('#mini-' + i), rs = minute.filter((r) => r.name === it.name);
+    if (!rs.length) return;
+    const W = el.clientWidth, H = 190, m = {t: 10, r: 8, b: 24, l: 44};
+    const x = d3.scaleLinear().domain([540, 930]).range([m.l, W - m.r]);
+    const y = d3.scaleLinear().domain([lo, hi]).nice().range([H - m.b, m.t]);
+    const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H);
+    svg.append('rect').attr('x', x(540)).attr('width', x(555) - x(540)).attr('y', m.t).attr('height', H - m.t - m.b).style('fill', 'var(--band)');
+    svg.append('g').attr('class', 'grid').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(4).tickSize(-(W - m.l - m.r)).tickFormat((v) => (v > 0 ? '+' : '') + v + '%'));
+    svg.append('g').attr('class', 'axis').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).tickValues([540, 660, 780, 900]).tickFormat(hm).tickPadding(6)).select('.domain').remove();
+    svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(0)).attr('y2', y(0)).style('stroke', 'var(--ink)');
+    svg.append('path').attr('d', d3.line().x((r) => x(r.t)).y((r) => y(r.ret))(rs)).attr('fill', 'none').style('stroke', 'var(--ink)').style('stroke-width', 1.4);
     const first = rs.filter((r) => r.t <= 555);
     const p15 = first.reduce((a, b) => b.price > a.price ? b : a, first[0]);
     const pday = rs.reduce((a, b) => b.price > a.price ? b : a, rs[0]);
-    if (p15) svg.append('circle').attr('cx', x(p15.t)).attr('cy', y(p15.ret)).attr('r', 5.5).style('fill', 'var(--bg)').style('stroke', c).style('stroke-width', 2.5);
-    if (pday) svg.append('path').attr('d', d3.symbol(d3.symbolDiamond, 90)()).attr('transform', `translate(${x(pday.t)},${y(pday.ret)})`).style('fill', c);
-    if (p15) svg.append('text').attr('x', x(p15.t) + 8).attr('y', y(p15.ret) - 8).text(hm(p15.t)).style('fill', c).style('font-weight', 600);
-    if (pday && pday.t > 570) svg.append('text').attr('x', Math.min(x(pday.t), W - m.r - 40) - 4).attr('y', y(pday.ret) - 10).attr('text-anchor', 'end').text(hm(pday.t)).style('fill', c).style('font-weight', 600);
+    if (p15) svg.append('circle').attr('cx', x(p15.t)).attr('cy', y(p15.ret)).attr('r', 5).style('fill', 'var(--bg)').style('stroke', 'var(--acc)').style('stroke-width', 2);
+    if (pday) svg.append('circle').attr('cx', x(pday.t)).attr('cy', y(pday.ret)).attr('r', 5).style('fill', 'var(--acc)');
+    const tip = addTip(el);
+    svg.append('rect').attr('x', m.l).attr('y', m.t).attr('width', W - m.l - m.r).attr('height', H - m.t - m.b).attr('fill', 'transparent')
+      .on('pointermove', (ev) => {
+        const [px] = d3.pointer(ev); const t = Math.round(x.invert(px));
+        const before = rs.filter((r) => r.t <= t); const r = before[before.length - 1];
+        if (!r) { tip.hidden = true; return; }
+        tip.innerHTML = `<strong>${hm(r.t)}</strong>${won(r.price)}원 (${pct(r.ret)})`;
+        tip.hidden = false;
+        tip.style.left = Math.max(0, Math.min(px + 12, W - tip.offsetWidth - 4)) + 'px'; tip.style.top = '0px';
+      }).on('pointerleave', () => { tip.hidden = true; });
   });
-  const tip = document.createElement('div'); tip.className = 'tip'; tip.hidden = true; el.append(tip);
-  svg.append('rect').attr('x', m.l).attr('y', m.t).attr('width', W - m.l - m.r).attr('height', H - m.t - m.b).attr('fill', 'transparent')
-    .on('pointermove', (ev) => {
-      const [px] = d3.pointer(ev); const t = Math.round(x.invert(px));
-      tip.innerHTML = `<b>${hm(t)}</b>` + names.map((n) => { const rs = minute.filter((r) => r.name === n && r.t <= t); const r = rs[rs.length - 1]; return r ? `<div>${esc(n)}: ${won(r.price)}원 (${pct(r.ret)})</div>` : ''; }).join('');
-      tip.hidden = false;
-      tip.style.left = Math.max(0, Math.min(px + 12, W - tip.offsetWidth - 4)) + 'px'; tip.style.top = '6px';
-    }).on('pointerleave', () => { tip.hidden = true; });
-  $('#first15-table tbody').innerHTML = first15.map((r) => {
-    const vs = (p) => `${won(p)} <span class="${cls(p / r.offer - 1)}">(${pct((p / r.offer - 1) * 100)})</span>`;
-    return `<tr><td>${esc(r.name)}</td><td>${esc(r.date)}</td><td>${won(r.offer)}</td><td>${vs(r.day_open)}</td><td>${vs(r.price_0915)}</td><td>${vs(r.high_15m)}</td><td><b>${esc(r.high_15m_time)}</b></td><td>${vs(r.day_high_1m)}</td><td><b>${esc(r.day_high_1m_time)}</b></td><td>${vs(r.day_close)}</td></tr>`;
-  }).join('');
 }
 
 function drawSemi() {
   $('#semi-table tbody').innerHTML = ipo.filter((r) => r.group === '반도체·장비').map((r) =>
-    `<tr><td>${esc(r.name)}</td><td>${esc(r.list_date)}</td><td class="l">${esc(r.sector)}</td><td>${won(r.offer)}</td><td>${r.inst_competition == null ? '–' : Math.round(r.inst_competition).toLocaleString('ko-KR') + ':1'}</td>${[r.ret_open, r.ret_high, r.ret_close, r.ret_d20, r.ret_d120].map((v) => `<td class="${cls(v)}">${pct(v)}</td>`).join('')}</tr>`).join('');
+    `<tr><td>${esc(r.name)}</td><td>${esc(r.list_date)}</td><td class="l">${esc(r.sector)}</td><td>${won(r.offer)}</td><td>${r.inst_competition == null ? '–' : Math.round(r.inst_competition).toLocaleString('ko-KR') + ':1'}</td>${[r.ret_open, r.ret_high, r.ret_close, r.ret_d20, r.ret_d120].map((v) => `<td>${pct(v)}</td>`).join('')}</tr>`).join('');
 }
 
-function drawCharts() { drawPath(); drawScatter(); drawMinute(); }
+function drawCharts() { drawPath(); drawScatter(); drawMinis(); }
 
 Promise.all(['day1.csv', 'minute.csv', 'first15.csv'].map((f) => fetch(f).then((r) => { if (!r.ok) throw new Error(f); return r.text(); })))
   .then(([a, b, c]) => {
