@@ -4,6 +4,7 @@ import pandas as pd
 
 ROOT = Path(__file__).parent
 DATA, OUT = ROOT / "data", ROOT / "output" / "dashboard"
+DOCS = ROOT / "docs"
 OUT.mkdir(parents=True, exist_ok=True)
 SEMI = "반도체|특수 목적용 기계|전자부품"
 
@@ -21,8 +22,11 @@ f = pd.read_csv(DATA / "minute_first15.csv", dtype={"code": str, "date": str})
 f["date"] = pd.to_datetime(f["date"]).dt.strftime("%Y-%m-%d")
 f["spac"] = f["name"].str.contains("스팩")
 f = f[~f["spac"]]
+hm = lambda v: f"{int(v):04d}"[:2] + ":" + f"{int(v):04d}"[2:]
+f["high_15m_time"] = f["high_15m_time"].map(hm)
+f["day_high_1m_time"] = f["day_high_1m_time"].map(hm)
 f[["code", "name", "date", "offer", "day_open", "price_0915", "high_15m", "high_15m_time", "low_15m",
-   "day_high_true", "day_close"]].to_csv(OUT / "first15.csv", index=False)
+   "day_high_1m", "day_high_1m_time", "day_high_true", "day_close"]].to_csv(OUT / "first15.csv", index=False)
 
 rows = []
 for r in f.itertuples():
@@ -33,4 +37,7 @@ for r in f.itertuples():
         rows.append(dict(code=r.code, name=r.name, time=f"{hm[:2]}:{hm[2:]}", price=t.price,
                          ret=round(t.price / r.offer - 1, 4)))
 pd.DataFrame(rows).to_csv(OUT / "minute.csv", index=False)
+import shutil
+for n in ("day1.csv", "first15.csv", "minute.csv"):
+    shutil.copy(OUT / n, DOCS / n)
 print(len(out), len(f), len(rows))
