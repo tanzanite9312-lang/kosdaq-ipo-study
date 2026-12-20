@@ -1,6 +1,6 @@
 """최근 상장 종목의 상장 첫날 1분 단위 체결가 저장 (네이버, 약 1주일치만 제공).
 
-사용: python3 collect_minute.py            # ipo_list_raw.csv 중 최근 10일 내 상장 종목 전부
+사용: python3 collect_minute.py            # 목록 갱신 후 최근 10일 내 상장 종목 전부 (이미 저장된 건 건너뜀)
       python3 collect_minute.py 0012G0 20261218
 출력: data/minute/{code}_{yyyymmdd}.csv  (time, price, cum_volume)
       data/minute_first15.csv            상장일 09:00~09:15 요약
@@ -56,6 +56,8 @@ def main(targets):
     summ = pd.read_csv(summ_f, dtype=str).to_dict("records") if summ_f.exists() else []
     done = {(s["code"], s["date"]) for s in summ}
     for code, ymd in targets:
+        if (code, ymd) in done and (MIN / f"{code}_{ymd}.csv").exists():
+            continue  # 이미 저장됨 (네이버 보관기간이 지나면 덮어쓰면 안 됨)
         df = fetch_minute(code, ymd)
         if df.empty:
             print("no minute data", code, ymd, file=sys.stderr)
@@ -73,10 +75,25 @@ def main(targets):
     pd.DataFrame(summ).to_csv(summ_f, index=False, encoding="utf-8-sig")
 
 
+def refresh_list(pages=2):
+    """38 신규상장 목록 앞쪽 페이지만 다시 받아 ipo_list_raw.csv에 새 종목·갱신값 반영."""
+    import collect_ipo as c
+    f = DATA / "ipo_list_raw.csv"
+    old = pd.read_csv(f, dtype=str)
+    new = []
+    for page in range(1, pages + 1):
+        new += c.parse_list(c.fetch(f"{c.BASE}?o=nw&page={page}").decode("cp949", errors="replace"))
+    new = pd.DataFrame(new, dtype=str)
+    merged = pd.concat([new, old[~old["no"].isin(new["no"])]]).sort_values("list_date", ascending=False, kind="stable")
+    merged.to_csv(f, index=False, encoding="utf-8-sig")
+    print("list refreshed:", len(merged) - len(old), "new", file=sys.stderr)
+
+
 if __name__ == "__main__":
     if len(sys.argv) == 3:
         targets = [(sys.argv[1], sys.argv[2])]
     else:
+        refresh_list()
         lst = pd.read_csv(DATA / "ipo_list_raw.csv", dtype=str)
         lo = (date.today() - timedelta(days=10)).strftime("%Y/%m/%d")
         hi = date.today().strftime("%Y/%m/%d")
