@@ -1,0 +1,105 @@
+"""코스닥 신규상장(스팩 제외) 종목의 상장일 이후 일봉 수집 (네이버 차트 API).
+
+입력: data/ipo_detail.csv
+출력: data/daily/{code}.csv   상장일 ~ 상장일+400일 일봉
+      data/day1_summary.csv   상장 첫날 지표 (공모가 대비)
+"""
+import csv, ast, sys, time
+from datetime import datetime, timedelta
+from pathlib import Path
+
+import pandas as pd
+import requests
+
+DATA = Path(__file__).parent / "data"
+DAILY = DATA / "daily"
+DAILY.mkdir(exist_ok=True)
+URL = "https://api.finance.naver.com/siseJson.naver"
+PRICE_LIMIT_CHANGE = "2023-06-26"  # 상장일 가격제한폭 60~400% 제도 시행일
+
+
+def num(s):
+    s = str(s).replace(",", "").replace("%", "").strip()
+    try:
+        return float(s)
+    except ValueError:
+        return None
+
+
+def fetch_daily(code, start, end):
+    f = DAILY / f"{code}.csv"
+    if f.exists():
+        return pd.read_csv(f, dtype={"date": str})
+    r = requests.get(URL, params=dict(symbol=code, requestType=1, startTime=start,
+                                      endTime=end, timeframe="day"),
+                     headers={"User-Agent": "Mozilla/5.0"}, timeout=30)
+    r.raise_for_status()
+    rows = ast.literal_eval(r.text.strip().replace("null", "None"))
+    df = pd.DataFrame(rows[1:], columns=["date", "open", "high", "low", "close", "volume", "foreign_pct"])
+    df.to_csv(f, index=False)
+    time.sleep(0.3)
+    return df
+
+
+def load_universe():
+    df = pd.read_csv(DATA / "ipo_detail.csv", dtype=str)
+    df = df[df["market"].str.contains("코스닥", na=False)]
+    df = df[~df["name"].str.contains("스팩|기업인수목적", na=False)]
+    df["list_dt"] = pd.to_datetime(df["list_date"], format="%Y/%m/%d")
+    df = df[df["list_dt"] <= pd.Timestamp.today().normalize()]
+    df["offer"] = df["confirmed_price"].map(num).fillna(df["offer_price"].map(num))
+    return df
+
+
+def main():
+    uni = load_universe()
+    out = []
+    for i, r in enumerate(uni.itertuples()):
+        start = r.list_dt.strftime("%Y%m%d")
+        end = (r.list_dt + timedelta(days=400)).strftime("%Y%m%d")
+        try:
+            px = fetch_daily(r.code, start, end)
+        except Exception as e:  # noqa
+            print("fail", r.code, r.name, e, file=sys.stderr)
+            px = pd.DataFrame()
+        rec = dict(code=r.code, name=r.name, list_date=r.list_dt.date().isoformat(),
+                   sector=r.sector, underwriter=r.underwriter, offer=r.offer,
+                   inst_competition=num(r.inst_competition), lockup_commit=num(r.lockup_commit),
+                   sub_competition=num(r.sub_competition), offer_amount_mn=num(r.offer_amount_mn),
+                   regime="2023.6.26 이후(60~400%)" if r.list_dt >= pd.Timestamp(PRICE_LIMIT_CHANGE)
+                   else "이전(90~200% 시초가+30%)",
+                   n_days=len(px))
+        if len(px) and r.offer and str(px.iloc[0]["date"]) == start:
+            d1 = px.iloc[0]
+            # 네이버 일봉은 수정주가 → 38의 실제 시초가와의 비율로 수정계수 산출.
+            # 수정 공모가(o)를 기준으로 모든 수익률을 계산하면 이후 날짜까지 일관됨.
+            open38, close38 = num(r.open_price), num(r.day1_close)
+            adj = d1.open / open38 if open38 else 1.0
+            o = r.offer * adj
+            # 첫날 시초가·종가는 KRX 정규장 기준인 38 값(미수정), 고가·저가는 네이버/수정계수
+            # (2025.3 넥스트레이드 출범 이후 네이버 일봉엔 정규장 외 거래가 섞일 수 있음 → nxt_era 표시)
+            op = open38 or d1.open / adj
+            cl = close38 or d1.close / adj
+            hi, lo = d1.high / adj, d1.low / adj
+            rec.update(adj_factor=round(adj, 6), offer_adj=o,
+                       nxt_era=r.list_dt >= pd.Timestamp("2025-03-04"),
+                       d1_open=op, d1_high=round(hi), d1_low=round(lo), d1_close=cl,
+                       d1_volume=d1.volume,
+                       ret_open=op / r.offer - 1, ret_high=hi / r.offer - 1,
+                       ret_low=lo / r.offer - 1, ret_close=cl / r.offer - 1,
+                       high_vs_open=hi / op - 1, close_vs_open=cl / op - 1)
+            for n in (5, 20, 60, 120, 250):
+                if len(px) > n:
+                    rec[f"ret_d{n}"] = px.iloc[n]["close"] / o - 1
+            # 상장 후 1년 내 최고가(종가 기준)와 도달 거래일
+            c = px["close"].reset_index(drop=True)
+            rec.update(max_close_ret=c.max() / o - 1, max_close_day=int(c.idxmax()))
+        out.append(rec)
+        if i % 100 == 0:
+            print(f"{i}/{len(uni)} {r.name}", file=sys.stderr)
+    pd.DataFrame(out).to_csv(DATA / "day1_summary.csv", index=False, encoding="utf-8-sig")
+    print(len(out), "stocks", file=sys.stderr)
+
+
+if __name__ == "__main__":
+    main()
