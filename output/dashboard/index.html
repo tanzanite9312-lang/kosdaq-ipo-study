@@ -1,0 +1,466 @@
+<meta name="dash-one-writer">
+<meta name="dash-form" content="dashboard">
+<style>
+.ki { display: flex; flex-direction: column; gap: var(--cds-gap-xl); font-variant-numeric: tabular-nums; }
+.ki h1 { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); margin: 0; }
+.ki h2 { font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); margin: 0 0 var(--cds-gap-xs); }
+.ki-lede { margin: var(--cds-gap-sm) 0 0; max-width: 60em; }
+.ki-sub { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); margin: 0 0 var(--cds-gap-md); }
+.ki-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--cds-gap-md); }
+.ki-card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); min-width: 0; }
+.ki-tile-label { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+.ki-tile-value { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); margin-top: var(--cds-gap-xs); }
+.ki-chart { position: relative; min-height: 320px; }
+.ki-chart svg { display: block; width: 100%; }
+.ki-chart text { fill: var(--cds-text-secondary); font-size: var(--cds-font-size-caption); }
+.ki-tip { position: absolute; pointer-events: none; background: var(--cds-surface-popover); border: 1px solid var(--cds-border); box-shadow: var(--cds-shadow-popover); border-radius: var(--cds-radius); padding: var(--cds-pad-sm); font-size: var(--cds-font-size-caption); white-space: nowrap; z-index: 2; }
+.ki-tip b { display: block; }
+.ki-legend { display: flex; flex-wrap: wrap; gap: var(--cds-gap-sm); margin-bottom: var(--cds-gap-sm); }
+.ki-legend button { background: none; border: 0; padding: 2px 4px; color: var(--color-fg); font: inherit; font-size: var(--cds-font-size-caption); cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+.ki-legend button:focus-visible { outline: 2px solid var(--color-fg); }
+.ki-legend button[aria-pressed="true"] { text-decoration: underline; }
+.ki-sw { width: 14px; height: 3px; display: inline-block; }
+.ki-tablewrap { overflow-x: auto; }
+.ki table { border-collapse: collapse; width: 100%; font-size: var(--cds-font-size-caption); }
+.ki th, .ki td { padding: 6px 8px; border-bottom: 1px solid var(--color-border-line); text-align: right; white-space: nowrap; }
+.ki th { color: var(--color-fg-muted); font-weight: var(--cds-font-weight-medium); }
+.ki th:first-child, .ki td:first-child, .ki .ki-l { text-align: left; }
+.ki-neg { color: var(--color-bad); }
+.ki-err { color: var(--color-bad); font-size: var(--cds-font-size-caption); }
+.ki details { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+.ki details li { margin-bottom: 4px; }
+</style>
+
+<div class="ki">
+  <header id="top">
+    <h1>코스닥 신규상장 첫날 주가 (2018~)</h1>
+    <p class="ki-lede" data-read lang="ko">
+      2023년 6월 26일 이후 상장한 <b data-draw="n-now" data-source="stats" data-field="n" data-where="key=현행|전체" class="dash-skeleton">—</b>개 종목은 공모가 대비 시초가 중앙값 <b data-draw="open-now" data-source="stats" data-field="open_med" data-where="key=현행|전체" class="dash-skeleton">—</b>, 첫날 종가 중앙값 <b data-draw="close-now" data-source="stats" data-field="close_med" data-where="key=현행|전체" class="dash-skeleton">—</b>였고, 종가가 시초가보다 높게 끝난 종목은 <b data-draw="cgo-now" data-source="stats" data-field="close_gt_open" data-where="key=현행|전체" class="dash-skeleton">—</b>였습니다.
+    </p>
+  </header>
+
+  <section id="now" data-embeddable>
+    <h2>현행 제도(2023.6.26~) 상장 첫날, 공모가 대비 중앙값</h2>
+    <p class="ki-sub">스팩 제외 코스닥 신규상장. 첫날 가격 범위는 공모가의 60~400%.</p>
+    <div class="ki-tiles">
+      <div class="ki-card" id="tile-n"><div class="ki-tile-label">종목 수</div><div class="ki-tile-value dash-skeleton" data-draw="t-n" data-source="stats" data-field="n" data-where="key=현행|전체">—</div></div>
+      <div class="ki-card" id="tile-open"><div class="ki-tile-label">시초가</div><div class="ki-tile-value dash-skeleton" data-draw="t-open" data-source="stats" data-field="open_med" data-where="key=현행|전체">—</div></div>
+      <div class="ki-card" id="tile-high"><div class="ki-tile-label">장중 고가</div><div class="ki-tile-value dash-skeleton" data-draw="t-high" data-source="stats" data-field="high_med" data-where="key=현행|전체">—</div></div>
+      <div class="ki-card" id="tile-close"><div class="ki-tile-label">종가</div><div class="ki-tile-value dash-skeleton" data-draw="t-close" data-source="stats" data-field="close_med" data-where="key=현행|전체">—</div></div>
+      <div class="ki-card" id="tile-cgo"><div class="ki-tile-label">종가가 시초가보다 높은 비율</div><div class="ki-tile-value dash-skeleton" data-draw="t-cgo" data-source="stats" data-field="close_gt_open" data-where="key=현행|전체">—</div></div>
+    </div>
+  </section>
+
+  <section id="compare" class="ki-card" data-embeddable>
+    <h2>제도·업종별 비교</h2>
+    <p class="ki-sub">수익률은 모두 공모가 대비 중앙값. 반도체·장비 = 업종명에 반도체, 특수 목적용 기계, 전자부품이 들어간 종목.</p>
+    <div class="ki-tablewrap">
+      <table data-source="stats" data-row-key="key">
+        <thead><tr>
+          <th class="ki-l" data-field="label">구분</th>
+          <th data-field="n">종목 수</th>
+          <th data-field="open_med">시초가</th>
+          <th data-field="high_med">장중 고가</th>
+          <th data-field="close_med">첫날 종가</th>
+          <th data-field="close_gt_open">종가&gt;시초가</th>
+          <th data-field="below_offer">종가&lt;공모가</th>
+          <th data-field="d20_med">20거래일 후</th>
+          <th data-field="d120_med">120거래일 후</th>
+          <th data-field="d250_med">250거래일 후</th>
+        </tr></thead>
+        <tbody data-draw="compare-body"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="path" class="ki-card" data-embeddable>
+    <h2>상장 후 시간이 지나며 공모가 대비 수익률은 어떻게 변했나</h2>
+    <p class="ki-sub">시초가부터 250거래일 후 종가까지, 공모가 대비 중앙값.</p>
+    <div class="ki-legend" data-draw="path-legend"></div>
+    <div class="ki-chart" data-draw="path-chart" data-source="path" role="img" aria-label="제도·업종별 상장 후 경과일에 따른 공모가 대비 수익률 중앙값 선 그래프">—</div>
+  </section>
+
+  <section id="scatter" class="ki-card" data-embeddable>
+    <h2>종목별 첫날 종가 (공모가 대비)</h2>
+    <p class="ki-sub">점 하나가 한 종목. 세로 점선이 2023.6.26 제도 변경일.</p>
+    <div class="ki-legend" data-draw="scatter-legend"></div>
+    <div class="ki-chart" data-draw="scatter-chart" data-source="ipo" role="img" aria-label="상장일별 종목의 첫날 종가 공모가 대비 수익률 산점도">—</div>
+  </section>
+
+  <section id="first15" class="ki-card" data-embeddable>
+    <h2>상장 첫날 1분 단위 흐름 (최근 상장)</h2>
+    <p class="ki-sub">네이버는 1분 데이터를 약 1주일만 보관해서 최근 상장 종목만 있습니다. 매 영업일 자동으로 쌓이는 중. 음영이 09:00~09:15.</p>
+    <div class="ki-legend" data-draw="minute-legend"></div>
+    <div class="ki-chart" data-draw="minute-chart" data-source="minute" role="img" aria-label="최근 상장 종목의 상장 첫날 1분 단위 공모가 대비 수익률 선 그래프">—</div>
+    <div class="ki-tablewrap">
+      <table data-source="first15" data-row-key="code">
+        <thead><tr>
+          <th class="ki-l" data-field="name">종목</th>
+          <th data-field="date">상장일</th>
+          <th data-field="offer">공모가</th>
+          <th data-field="day_open">시초가</th>
+          <th data-field="price_0915">09:15 가격</th>
+          <th data-field="high_15m">15분 내 최고(1분 종가)</th>
+          <th data-field="day_high_true">장중 고가</th>
+          <th data-field="day_close">종가</th>
+        </tr></thead>
+        <tbody data-draw="first15-body"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="semi" class="ki-card" data-embeddable>
+    <h2>반도체·장비·전자부품 신규상장 종목</h2>
+    <p class="ki-sub">최근 상장 순. 수익률은 공모가 대비.</p>
+    <div class="ki-tablewrap">
+      <table data-source="ipo" data-row-key="code">
+        <thead><tr>
+          <th class="ki-l" data-field="name">종목</th>
+          <th data-field="list_date">상장일</th>
+          <th class="ki-l" data-field="sector">업종</th>
+          <th data-field="offer">공모가</th>
+          <th data-field="inst_competition">기관경쟁률</th>
+          <th data-field="ret_open">시초가</th>
+          <th data-field="ret_high">장중 고가</th>
+          <th data-field="ret_close">첫날 종가</th>
+          <th data-field="ret_d20">20거래일 후</th>
+          <th data-field="ret_d120">120거래일 후</th>
+        </tr></thead>
+        <tbody data-draw="semi-body"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <details id="notes">
+    <summary>데이터 출처와 주의할 점</summary>
+    <ul data-read lang="ko">
+      <li>범위: 2018년 1월 이후 코스닥 신규상장, 스팩 제외. 첫날 시세가 없는 2건(바로팜, 인제니아테라퓨틱스) 제외.</li>
+      <li>출처: 공모가·시초가·첫날 종가·업종·경쟁률은 38커뮤니케이션, 장중 고가·저가와 이후 일봉은 네이버 차트.</li>
+      <li>네이버 일봉은 무상증자 등을 반영한 수정주가라서 공모가도 같은 비율로 수정해 수익률을 계산했습니다.</li>
+      <li>2025년 3월 넥스트레이드 출범 이후 상장 종목은 네이버 장중 고가·저가에 정규장 외 거래가 섞였을 수 있습니다.</li>
+      <li>1분 데이터는 각 1분의 마지막 체결가라서, 15분 내 최고값이 실제 장중 최고가보다 낮을 수 있습니다.</li>
+      <li>이전 제도(~2023.6.23): 시초가를 공모가의 90~200%에서 정한 뒤 ±30%. 공모가 기준 63~260%.</li>
+    </ul>
+  </details>
+</div>
+
+<script>
+window.kiFmt = {
+  pct: (v) => (v == null || v === '' || isNaN(+v)) ? '–' : ((+v > 0 ? '+' : '') + (+v).toFixed(1) + '%'),
+  share: (v) => (v == null || isNaN(+v)) ? '–' : (+v).toFixed(1) + '%',
+  won: (v) => (v == null || v === '' || isNaN(+v)) ? '–' : d3.format(',')(Math.round(+v)),
+};
+
+dash.calc('stats', {
+  title: '제도·업종별 첫날 지표 중앙값',
+  description: '종목별 공모가 대비 수익률(%)의 중앙값과 비율. 현행 = 2023.6.26 이후 상장.',
+  inputs: ['ipo'],
+  fn: (ipo) => {
+    const med = (a) => { const v = a.filter((x) => x !== '' && x != null && !isNaN(+x)).map(Number).sort((x, y) => x - y); if (!v.length) return null; const m = v.length >> 1; return v.length % 2 ? v[m] : (v[m - 1] + v[m]) / 2; };
+    const r1 = (x) => x == null ? null : Math.round(x * 1000) / 10;
+    const out = [];
+    for (const regime of ['현행', '이전']) {
+      for (const group of ['전체', '반도체·장비']) {
+        const g = ipo.filter((r) => r.regime === regime && (group === '전체' || r.group === group));
+        out.push({
+          key: regime + '|' + group,
+          label: (regime === '현행' ? '현행(2023.6.26~)' : '이전(~2023.6.23)') + ' · ' + group,
+          regime, group, n: g.length,
+          open_med: r1(med(g.map((r) => r.ret_open))),
+          high_med: r1(med(g.map((r) => r.ret_high))),
+          close_med: r1(med(g.map((r) => r.ret_close))),
+          close_gt_open: r1(g.filter((r) => +r.close_vs_open > 0).length / g.length),
+          below_offer: r1(g.filter((r) => +r.ret_close < 0).length / g.length),
+          d20_med: r1(med(g.map((r) => r.ret_d20))),
+          d120_med: r1(med(g.map((r) => r.ret_d120))),
+          d250_med: r1(med(g.map((r) => r.ret_d250))),
+        });
+      }
+    }
+    return out;
+  },
+});
+
+dash.calc('path', {
+  title: '상장 후 경과일별 수익률 중앙값',
+  description: '시초가, 첫날 종가, 5·20·60·120·250거래일 후 종가의 공모가 대비 수익률(%) 중앙값.',
+  inputs: ['ipo'],
+  fn: (ipo) => {
+    const med = (a) => { const v = a.filter((x) => x !== '' && x != null && !isNaN(+x)).map(Number).sort((x, y) => x - y); if (!v.length) return null; const m = v.length >> 1; return v.length % 2 ? v[m] : (v[m - 1] + v[m]) / 2; };
+    const steps = [['시초가', 'ret_open'], ['첫날 종가', 'ret_close'], ['5일', 'ret_d5'], ['20일', 'ret_d20'], ['60일', 'ret_d60'], ['120일', 'ret_d120'], ['250일', 'ret_d250']];
+    const out = [];
+    for (const regime of ['현행', '이전']) for (const group of ['전체', '반도체·장비']) {
+      const g = ipo.filter((r) => r.regime === regime && (group === '전체' || r.group === group));
+      for (const [step, col] of steps) {
+        const vals = g.map((r) => r[col]).filter((x) => x !== '' && x != null);
+        const m = med(vals);
+        out.push({ series: regime + ' · ' + group, regime, group, step, n: vals.length, median: m == null ? null : Math.round(m * 1000) / 10 });
+      }
+    }
+    return out;
+  },
+});
+</script>
+
+<script>
+(() => {
+  const F = window.kiFmt;
+  const tile = (name, field, fmt) => dash.draw(name, (el) => {
+    const s = dash.data('stats');
+    if (s.status !== 'loading') el.classList.remove('dash-skeleton');
+    const row = s.status === 'ok' ? s.data.find((r) => r.key === '현행|전체') : null;
+    el.textContent = row ? fmt(row[field]) : '—';
+  });
+  tile('n-now', 'n', (v) => String(v));
+  tile('open-now', 'open_med', F.pct);
+  tile('close-now', 'close_med', F.pct);
+  tile('cgo-now', 'close_gt_open', F.share);
+  tile('t-n', 'n', (v) => String(v));
+  tile('t-open', 'open_med', F.pct);
+  tile('t-high', 'high_med', F.pct);
+  tile('t-close', 'close_med', F.pct);
+  tile('t-cgo', 'close_gt_open', F.share);
+
+  dash.draw('compare-body', (tb) => {
+    const s = dash.data('stats');
+    tb.replaceChildren();
+    if (s.status === 'error') { const tr = tb.insertRow(); const td = tr.insertCell(); td.colSpan = 10; td.className = 'ki-err ki-l'; td.textContent = '데이터를 불러오지 못했습니다.'; return; }
+    if (s.status !== 'ok') return;
+    for (const r of s.data) {
+      const tr = tb.insertRow();
+      tr.dataset.key = encodeURIComponent(r.key);
+      const cells = [[r.label, null], [r.n, null], [r.open_med, F.pct], [r.high_med, F.pct], [r.close_med, F.pct], [r.close_gt_open, F.share], [r.below_offer, F.share], [r.d20_med, F.pct], [r.d120_med, F.pct], [r.d250_med, F.pct]];
+      cells.forEach(([v, f], i) => {
+        const td = tr.insertCell();
+        td.textContent = f ? f(v) : String(v);
+        if (i === 0) td.className = 'ki-l';
+        if (f === F.pct && +v < 0) td.classList.add('ki-neg');
+      });
+    }
+  });
+})();
+</script>
+
+<script>
+(() => {
+  const F = window.kiFmt;
+  const SERIES = ['현행 · 전체', '현행 · 반도체·장비', '이전 · 전체', '이전 · 반도체·장비'];
+  const picked = new Set();
+  let hover = null;
+  const colorOf = (s) => dash.colors[SERIES.indexOf(s) % dash.colors.length];
+  const dashed = (s) => s.endsWith('반도체·장비');
+
+  function applyHighlight(root) {
+    const focus = hover || (picked.size ? null : null);
+    root.querySelectorAll('[data-series]').forEach((p) => {
+      const s = p.getAttribute('data-series');
+      const on = focus ? s === focus : (picked.size ? picked.has(s) : true);
+      p.style.opacity = on ? 1 : 0.2;
+      p.style.strokeWidth = (focus === s || picked.has(s)) ? 3.5 : 2;
+    });
+  }
+
+  dash.draw('path-legend', (el) => {
+    if (el.childElementCount) return;
+    el.replaceChildren(...SERIES.map((s) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.setAttribute('aria-pressed', 'false');
+      const sw = document.createElement('span'); sw.className = 'ki-sw';
+      sw.style.background = dashed(s) ? `repeating-linear-gradient(90deg, ${colorOf(s)} 0 4px, transparent 4px 7px)` : colorOf(s);
+      const t = document.createElement('span'); t.textContent = s;
+      b.append(sw, t);
+      b.onclick = () => { picked.has(s) ? picked.delete(s) : picked.add(s); b.setAttribute('aria-pressed', String(picked.has(s))); document.querySelectorAll('[data-draw="path-chart"]').forEach(applyHighlight); };
+      b.onmouseenter = () => { hover = s; document.querySelectorAll('[data-draw="path-chart"]').forEach(applyHighlight); };
+      b.onmouseleave = () => { hover = null; document.querySelectorAll('[data-draw="path-chart"]').forEach(applyHighlight); };
+      b.addEventListener('focus', () => { if (b.matches(':focus-visible')) { hover = s; document.querySelectorAll('[data-draw="path-chart"]').forEach(applyHighlight); } });
+      b.addEventListener('blur', () => { hover = null; document.querySelectorAll('[data-draw="path-chart"]').forEach(applyHighlight); });
+      return b;
+    }));
+  });
+
+  dash.draw('path-chart', (el) => {
+    const d = dash.data('path');
+    if (d.status === 'error') { el.replaceChildren(); const p = document.createElement('p'); p.className = 'ki-err'; p.textContent = '차트 데이터를 불러오지 못했습니다.'; el.append(p); return; }
+    if (d.status !== 'ok') { el.textContent = '—'; return; }
+    el.replaceChildren();
+    const steps = [...new Set(d.data.map((r) => r.step))];
+    const W = el.clientWidth || 600, H = 320, m = { t: 16, r: 16, b: 32, l: 52 };
+    const y = d3.scaleLinear().domain(d3.extent([0, ...d.data.map((r) => r.median).filter((v) => v != null)])).nice().range([H - m.b, m.t]);
+    const x = d3.scalePoint().domain(steps).range([m.l, W - m.r]).padding(0.3);
+    const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H);
+    svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(6).tickSize(-(W - m.l - m.r)).tickFormat((v) => v + '%'))
+      .call((g) => g.select('.domain').remove()).call((g) => g.selectAll('line').style('stroke', 'var(--cds-chart-grid)'));
+    svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(0)).attr('y2', y(0)).style('stroke', 'var(--cds-chart-reference)');
+    svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).tickSize(0)).call((g) => g.select('.domain').style('stroke', 'var(--cds-chart-axis)'));
+    const line = d3.line().defined((r) => r.median != null).x((r) => x(r.step)).y((r) => y(r.median));
+    const bySeries = d3.group(d.data, (r) => r.series);
+    for (const s of SERIES) {
+      const rows = bySeries.get(s) || [];
+      svg.append('path').attr('data-series', s).attr('d', line(rows)).attr('fill', 'none')
+        .style('stroke', colorOf(s)).style('stroke-width', 2).style('stroke-dasharray', dashed(s) ? '5 4' : null);
+      svg.append('g').attr('data-series', s).selectAll('circle').data(rows.filter((r) => r.median != null)).join('circle')
+        .attr('cx', (r) => x(r.step)).attr('cy', (r) => y(r.median)).attr('r', 3).style('fill', colorOf(s));
+    }
+    const tip = document.createElement('div'); tip.className = 'ki-tip'; tip.hidden = true; el.append(tip);
+    svg.append('rect').attr('x', m.l).attr('y', m.t).attr('width', W - m.l - m.r).attr('height', H - m.t - m.b).attr('fill', 'transparent')
+      .on('pointermove', (ev) => {
+        const [px] = d3.pointer(ev);
+        const step = steps.reduce((a, b) => Math.abs(x(b) - px) < Math.abs(x(a) - px) ? b : a);
+        const rows = d.data.filter((r) => r.step === step);
+        tip.replaceChildren();
+        const h = document.createElement('b'); h.textContent = step === '시초가' || step === '첫날 종가' ? step : step + ' 후 종가'; tip.append(h);
+        for (const r of rows) { const l = document.createElement('div'); l.textContent = `${r.series}: ${F.pct(r.median)} (${r.n}종목)`; tip.append(l); }
+        tip.hidden = false;
+        const left = Math.min(x(step) * el.clientWidth / W + 12, el.clientWidth - tip.offsetWidth - 4);
+        tip.style.left = Math.max(0, left) + 'px'; tip.style.top = '8px';
+      })
+      .on('pointerleave', () => { tip.hidden = true; });
+    applyHighlight(el);
+  });
+})();
+</script>
+
+<script>
+(() => {
+  const F = window.kiFmt;
+  const GROUPS = [['반도체·장비', 0], ['기타', null]];
+  dash.draw('scatter-legend', (el) => {
+    if (el.childElementCount) return;
+    el.replaceChildren(...GROUPS.map(([g, ci]) => {
+      const s = document.createElement('span'); s.className = 'ki-legend-item';
+      s.style.display = 'inline-flex'; s.style.alignItems = 'center'; s.style.gap = '6px'; s.style.fontSize = 'var(--cds-font-size-caption)';
+      const sw = document.createElement('span'); sw.style.width = '8px'; sw.style.height = '8px'; sw.style.borderRadius = '50%';
+      sw.style.background = ci == null ? 'var(--cds-chart-muted)' : dash.colors[ci];
+      const t = document.createElement('span'); t.textContent = g; s.append(sw, t); return s;
+    }));
+  });
+
+  dash.draw('scatter-chart', (el) => {
+    const d = dash.data('ipo');
+    if (d.status === 'error') { el.replaceChildren(); const p = document.createElement('p'); p.className = 'ki-err'; p.textContent = '차트 데이터를 불러오지 못했습니다.'; el.append(p); return; }
+    if (d.status !== 'ok') { el.textContent = '—'; return; }
+    el.replaceChildren();
+    const parse = d3.utcParse('%Y-%m-%d');
+    const rows = d.data.filter((r) => r.ret_close !== '').map((r) => ({ ...r, dt: parse(r.list_date), v: +r.ret_close * 100 }));
+    rows.sort((a, b) => (a.group === '반도체·장비') - (b.group === '반도체·장비'));
+    const W = el.clientWidth || 600, H = 340, m = { t: 12, r: 16, b: 28, l: 52 };
+    const x = d3.scaleUtc().domain(d3.extent(rows, (r) => r.dt)).range([m.l, W - m.r]);
+    const y = d3.scaleLinear().domain(d3.extent([0, ...rows.map((r) => r.v)])).nice().range([H - m.b, m.t]);
+    const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H);
+    svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(6).tickSize(-(W - m.l - m.r)).tickFormat((v) => v + '%'))
+      .call((g) => g.select('.domain').remove()).call((g) => g.selectAll('line').style('stroke', 'var(--cds-chart-grid)'));
+    svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(Math.max(3, Math.floor(W / 90))).tickFormat(d3.utcFormat('%Y')))
+      .call((g) => g.select('.domain').style('stroke', 'var(--cds-chart-axis)'));
+    svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(0)).attr('y2', y(0)).style('stroke', 'var(--cds-chart-reference)');
+    const cut = parse('2023-06-26');
+    svg.append('line').attr('x1', x(cut)).attr('x2', x(cut)).attr('y1', m.t).attr('y2', H - m.b).style('stroke', 'var(--cds-chart-reference)').style('stroke-dasharray', '4 4');
+    svg.append('g').selectAll('circle').data(rows).join('circle')
+      .attr('cx', (r) => x(r.dt)).attr('cy', (r) => y(r.v)).attr('r', (r) => r.group === '반도체·장비' ? 3.5 : 2.5)
+      .style('fill', (r) => r.group === '반도체·장비' ? dash.colors[0] : 'var(--cds-chart-muted)')
+      .style('opacity', (r) => r.group === '반도체·장비' ? 0.95 : 0.6);
+    const tip = document.createElement('div'); tip.className = 'ki-tip'; tip.hidden = true; el.append(tip);
+    const del = d3.Delaunay.from(rows, (r) => x(r.dt), (r) => y(r.v));
+    svg.append('rect').attr('x', m.l).attr('y', m.t).attr('width', W - m.l - m.r).attr('height', H - m.t - m.b).attr('fill', 'transparent')
+      .on('pointermove', (ev) => {
+        const [px, py] = d3.pointer(ev);
+        const r = rows[del.find(px, py)];
+        tip.replaceChildren();
+        const h = document.createElement('b'); h.textContent = `${r.name} (${r.list_date})`;
+        const a = document.createElement('div'); a.textContent = `공모가 ${F.won(r.offer)}원 · 시초가 ${F.pct(+r.ret_open * 100)} · 종가 ${F.pct(r.v)}`;
+        const b = document.createElement('div'); b.textContent = r.sector || '';
+        tip.append(h, a, b); tip.hidden = false;
+        const sx = el.clientWidth / W;
+        tip.style.left = Math.max(0, Math.min(x(r.dt) * sx + 12, el.clientWidth - tip.offsetWidth - 4)) + 'px';
+        tip.style.top = Math.max(0, y(r.v) * sx - tip.offsetHeight - 8) + 'px';
+      })
+      .on('pointerleave', () => { tip.hidden = true; });
+  });
+})();
+</script>
+
+<script>
+(() => {
+  const F = window.kiFmt;
+  dash.draw('minute-legend', (el) => {
+    const d = dash.data('minute');
+    if (d.status !== 'ok') { el.replaceChildren(); return; }
+    const names = [...new Set(d.data.map((r) => r.name))];
+    el.replaceChildren(...names.map((n, i) => {
+      const s = document.createElement('span');
+      s.style.display = 'inline-flex'; s.style.alignItems = 'center'; s.style.gap = '6px'; s.style.fontSize = 'var(--cds-font-size-caption)';
+      const sw = document.createElement('span'); sw.className = 'ki-sw'; sw.style.background = dash.colors[i % dash.colors.length];
+      const t = document.createElement('span'); t.textContent = n; s.append(sw, t); return s;
+    }));
+  });
+
+  dash.draw('minute-chart', (el) => {
+    const d = dash.data('minute');
+    if (d.status === 'error') { el.replaceChildren(); const p = document.createElement('p'); p.className = 'ki-err'; p.textContent = '차트 데이터를 불러오지 못했습니다.'; el.append(p); return; }
+    if (d.status !== 'ok') { el.textContent = '—'; return; }
+    el.replaceChildren();
+    const toMin = (t) => { const [h, mm] = t.split(':').map(Number); return h * 60 + mm; };
+    const rows = d.data.map((r) => ({ ...r, t: toMin(r.time), v: +r.ret * 100 }));
+    const names = [...new Set(rows.map((r) => r.name))];
+    const W = el.clientWidth || 600, H = 320, m = { t: 12, r: 16, b: 28, l: 52 };
+    const x = d3.scaleLinear().domain([540, 930]).range([m.l, W - m.r]);
+    const y = d3.scaleLinear().domain(d3.extent([0, ...rows.map((r) => r.v)])).nice().range([H - m.b, m.t]);
+    const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H);
+    svg.append('rect').attr('x', x(540)).attr('width', x(555) - x(540)).attr('y', m.t).attr('height', H - m.t - m.b).style('fill', 'var(--cds-chart-muted)').style('opacity', 0.25);
+    svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(6).tickSize(-(W - m.l - m.r)).tickFormat((v) => v + '%'))
+      .call((g) => g.select('.domain').remove()).call((g) => g.selectAll('line').style('stroke', 'var(--cds-chart-grid)'));
+    const ticks = W < 500 ? [540, 660, 780, 900] : [540, 600, 660, 720, 780, 840, 900];
+    svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).tickValues(ticks).tickFormat((v) => `${Math.floor(v / 60)}:${String(v % 60).padStart(2, '0')}`))
+      .call((g) => g.select('.domain').style('stroke', 'var(--cds-chart-axis)'));
+    svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(0)).attr('y2', y(0)).style('stroke', 'var(--cds-chart-reference)');
+    const line = d3.line().x((r) => x(r.t)).y((r) => y(r.v));
+    names.forEach((n, i) => {
+      svg.append('path').attr('d', line(rows.filter((r) => r.name === n))).attr('fill', 'none').style('stroke', dash.colors[i % dash.colors.length]).style('stroke-width', 1.8);
+    });
+    const tip = document.createElement('div'); tip.className = 'ki-tip'; tip.hidden = true; el.append(tip);
+    svg.append('rect').attr('x', m.l).attr('y', m.t).attr('width', W - m.l - m.r).attr('height', H - m.t - m.b).attr('fill', 'transparent')
+      .on('pointermove', (ev) => {
+        const [px] = d3.pointer(ev);
+        const t = Math.round(x.invert(px));
+        tip.replaceChildren();
+        const h = document.createElement('b'); h.textContent = `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`; tip.append(h);
+        for (const n of names) {
+          const rs = rows.filter((r) => r.name === n && r.t <= t);
+          if (!rs.length) continue;
+          const r = rs[rs.length - 1];
+          const l = document.createElement('div'); l.textContent = `${n}: ${F.won(r.price)}원 (${F.pct(r.v)})`; tip.append(l);
+        }
+        tip.hidden = false;
+        tip.style.left = Math.max(0, Math.min(px * el.clientWidth / W + 12, el.clientWidth - tip.offsetWidth - 4)) + 'px';
+        tip.style.top = '8px';
+      })
+      .on('pointerleave', () => { tip.hidden = true; });
+  });
+
+  dash.draw('first15-body', (tb) => {
+    const d = dash.data('first15');
+    tb.replaceChildren();
+    if (d.status === 'error') { const td = tb.insertRow().insertCell(); td.colSpan = 8; td.className = 'ki-err ki-l'; td.textContent = '데이터를 불러오지 못했습니다.'; return; }
+    if (d.status !== 'ok') return;
+    for (const r of d.data) {
+      const tr = tb.insertRow();
+      const vs = (p) => `${F.won(p)} (${F.pct((+p / +r.offer - 1) * 100)})`;
+      [[r.name, 'ki-l'], [r.date], [F.won(r.offer)], [vs(r.day_open)], [vs(r.price_0915)], [vs(r.high_15m)], [vs(r.day_high_true)], [vs(r.day_close)]]
+        .forEach(([v, c]) => { const td = tr.insertCell(); td.textContent = v; if (c) td.className = c; });
+    }
+  });
+
+  dash.draw('semi-body', (tb) => {
+    const d = dash.data('ipo');
+    tb.replaceChildren();
+    if (d.status === 'error') { const td = tb.insertRow().insertCell(); td.colSpan = 10; td.className = 'ki-err ki-l'; td.textContent = '데이터를 불러오지 못했습니다.'; return; }
+    if (d.status !== 'ok') return;
+    for (const r of d.data.filter((r) => r.group === '반도체·장비')) {
+      const tr = tb.insertRow();
+      const p = (v) => v === '' ? '–' : F.pct(+v * 100);
+      [[r.name, 'ki-l'], [r.list_date], [r.sector, 'ki-l'], [F.won(r.offer)], [r.inst_competition === '' ? '–' : (+r.inst_competition).toFixed(0) + ':1'],
+       [p(r.ret_open)], [p(r.ret_high)], [p(r.ret_close)], [p(r.ret_d20)], [p(r.ret_d120)]]
+        .forEach(([v, c], i) => { const td = tr.insertCell(); td.textContent = v; if (c) td.className = c; if (i >= 5 && v.startsWith('-')) td.classList.add('ki-neg'); });
+    }
+  });
+})();
+</script>
