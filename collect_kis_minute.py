@@ -9,6 +9,8 @@
   python3 collect_kis_minute.py depth 036200            # 과거 몇 일 전까지 1분 데이터가 나오는지 탐색
   python3 collect_kis_minute.py ipo [YYYY-MM-DD]        # 그 날짜 이후 상장 종목의 첫날 1분 데이터 전부 수집
 
+  python3 collect_kis_minute.py day1                    # 2018년 이후 전 종목 첫날 시가·고가·저가·종가 (data/kis_day1.csv)
+
 출력: data/minute/{code}_{yyyymmdd}.csv (time, price, cum_volume, open, high, low, volume)
       data/minute_first15.csv 갱신 (collect_minute.first15 사용)
 """
@@ -139,6 +141,51 @@ def cmd_depth(code):
         print(f"{days:5d}일 전 {ymd}: {len(out)}개")
 
 
+def cmd_day1():
+    """2018년 이후 전 종목의 상장 첫날 정규장 시가·고가·저가·종가(원주가) → data/kis_day1.csv. 받은 종목은 건너뜀."""
+    import threading
+    from concurrent.futures import ThreadPoolExecutor
+    from collect_prices import load_universe
+    f = DATA / "kis_day1.csv"
+    old = pd.read_csv(f, dtype={"code": str, "date": str}) if f.exists() else pd.DataFrame(columns=["code", "date"])
+    done = set(zip(old["code"], old["date"]))
+    todo = [(r.code, r.list_dt.strftime("%Y%m%d"), r.name) for r in load_universe().itertuples()]
+    settled = (date.today() - timedelta(days=7)).strftime("%Y%m%d")  # 최근 며칠은 일봉 종가에 시간외가 섞여 제외 (분봉 값 사용)
+    todo = [t for t in todo if t[:2] not in done and t[1] <= settled]
+    (k, s), tok, lock, slot = _keys(), token(), threading.Lock(), [0.0]
+
+    def one(t):
+        code, ymd, name = t
+        for attempt in range(4):
+            with lock:  # 전체 합쳐 초당 8회 이하
+                wait = slot[0] - time.time()
+                if wait > 0:
+                    time.sleep(wait)
+                slot[0] = time.time() + 0.125
+            r = requests.get(f"{BASE}/uapi/domestic-stock/v1/quotations/inquire-daily-itemchartprice",
+                             headers={"authorization": f"Bearer {tok}", "appkey": k, "appsecret": s,
+                                      "tr_id": "FHKST03010100", "custtype": "P"},
+                             params={"FID_COND_MRKT_DIV_CODE": "J", "FID_INPUT_ISCD": code,
+                                     "FID_INPUT_DATE_1": ymd, "FID_INPUT_DATE_2": ymd,
+                                     "FID_PERIOD_DIV_CODE": "D", "FID_ORG_ADJ_PRC": "1"}, timeout=30)
+            if r.ok and r.json().get("rt_cd") == "0":
+                b = next((x for x in (r.json().get("output2") or []) if x.get("stck_bsop_date") == ymd), None)
+                if b is None:
+                    print("없음", name, ymd, file=sys.stderr)
+                    return None
+                return dict(code=code, date=ymd, open=int(b["stck_oprc"]), high=int(b["stck_hgpr"]),
+                            low=int(b["stck_lwpr"]), close=int(b["stck_clpr"]), volume=int(b["acml_vol"]))
+            time.sleep(1 + attempt)
+        print("실패", name, ymd, r.status_code, file=sys.stderr)
+        return None
+
+    with ThreadPoolExecutor(4) as ex:
+        new = [x for x in ex.map(one, todo) if x]
+    if new:
+        pd.concat([old, pd.DataFrame(new)]).sort_values(["date", "code"], ascending=[False, True]).to_csv(f, index=False)
+    print(f"{len(new)}/{len(todo)} 저장", file=sys.stderr)
+
+
 def cmd_ipo(since="2018-01-01"):
     from collect_minute import first15
     d = pd.read_csv(DATA / "ipo_detail.csv", dtype=str)
@@ -180,4 +227,4 @@ def cmd_ipo(since="2018-01-01"):
 
 if __name__ == "__main__":
     cmd, *args = sys.argv[1:] or ["help"]
-    {"probe": cmd_probe, "depth": cmd_depth, "ipo": cmd_ipo}.get(cmd, lambda *a: print(__doc__))(*args)
+    {"probe": cmd_probe, "depth": cmd_depth, "ipo": cmd_ipo, "day1": cmd_day1}.get(cmd, lambda *a: print(__doc__))(*args)

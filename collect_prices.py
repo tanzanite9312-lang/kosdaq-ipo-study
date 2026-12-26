@@ -52,15 +52,18 @@ def load_universe():
 
 
 def load_kis_day1():
-    """KIS 1분 데이터가 있는 종목의 첫날 정규장 시가·고가·저가·종가 (상장 당시 원주가)."""
-    f = DATA / "minute_first15.csv"
-    if not f.exists():
-        return {}
-    df = pd.read_csv(f, dtype={"code": str, "date": str})
-    if "source" not in df:
-        return {}
-    df = df[df["source"] == "KIS"]
-    return {(r.code, r.date): r for r in df.itertuples()}
+    """KIS의 첫날 정규장 시가·고가·저가·종가 (상장 당시 원주가). 1분 데이터가 있으면 그 값, 없으면 일봉(kis_day1.csv)."""
+    out, cols = {}, ["code", "date", "open", "high", "low", "close"]
+    f, m = DATA / "kis_day1.csv", DATA / "minute_first15.csv"
+    if f.exists():
+        out.update({(r.code, r.date): r for r in pd.read_csv(f, dtype={"code": str, "date": str})[cols].itertuples()})
+    if m.exists():
+        d = pd.read_csv(m, dtype={"code": str, "date": str})
+        if "source" in d:
+            d = d[d["source"] == "KIS"].rename(columns={"day_open": "open", "day_high_true": "high",
+                                                       "day_low_true": "low", "day_close": "close"})
+            out.update({(r.code, r.date): r for r in d[cols].itertuples()})
+    return out
 
 
 def main():
@@ -86,16 +89,16 @@ def main():
             d1 = px.iloc[0]
             # 네이버 일봉은 수정주가 → 38의 실제 시초가와의 비율로 수정계수 산출.
             # 수정 공모가(o)를 기준으로 모든 수익률을 계산하면 이후 날짜까지 일관됨.
-            # KIS 값이 있으면(2025-12-16 이후 상장) 38보다 우선: 38 시초가 오류·시간외 종가 혼입 방지
+            # KIS 값이 있으면 38보다 우선: 38 시초가 오류·시간외 종가 혼입 방지
             k = kis.get((r.code, start))
-            open38, close38 = (k.day_open, k.day_close) if k else (num(r.open_price), num(r.day1_close))
+            open38, close38 = (k.open, k.close) if k else (num(r.open_price), num(r.day1_close))
             adj = d1.open / open38 if open38 else 1.0
             o = r.offer * adj
             # KIS가 없으면 첫날 시초가·종가는 38 값(미수정), 고가·저가는 네이버/수정계수
             # (2025.3 넥스트레이드 출범 이후 네이버 일봉엔 정규장 외 거래가 섞일 수 있음 → nxt_era 표시)
             op = open38 or d1.open / adj
             cl = close38 or d1.close / adj
-            hi, lo = (k.day_high_true, k.day_low_true) if k else (d1.high / adj, d1.low / adj)
+            hi, lo = (k.high, k.low) if k else (d1.high / adj, d1.low / adj)
             rec.update(adj_factor=round(adj, 6), offer_adj=o,
                        nxt_era=r.list_dt >= pd.Timestamp("2025-03-04"),
                        d1_open=op, d1_high=round(hi), d1_low=round(lo), d1_close=cl,

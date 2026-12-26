@@ -39,7 +39,49 @@ for r in f.itertuples():
         rows.append(dict(code=r.code, name=r.name, time=f"{hm[:2]}:{hm[2:]}", price=t.price,
                          ret=round(t.price / r.offer - 1, 4)))
 pd.DataFrame(rows).to_csv(OUT / "minute.csv", index=False)
+
+# 내려받기용 통계 (docs/stats_*.csv). 수익률은 % 단위, utf-8-sig라 엑셀에서 바로 열림
+def med(x):
+    return round(x.median() * 100, 1)
+
+
+def share(x):
+    x = x.dropna()
+    return round((x > 0).mean() * 100, 1) if len(x) else None
+
+
+rel = {k: (1 + s[f"ret_{k}"]) / (1 + s["ret_open"]) - 1 for k in ("high", "close", "d5", "d20", "d60", "d120", "d250")}
+t = s[["regime", "group", "ret_open", "ret_close"]].assign(year=s["list_date"].str[:4], **rel)
+t["level"] = pd.cut(t["ret_open"], [-1, .5, 1.5, 9], labels=["+50% 이하", "+50~150%", "+150% 초과"])
+
+
+def summary(g):
+    r = {"종목 수": len(g), "시초가(공모가 대비)": med(g["ret_open"]), "첫날 종가(공모가 대비)": med(g["ret_close"]),
+         "장중 고가(시초가 대비)": med(g["high"]), "첫날 종가(시초가 대비)": med(g["close"]),
+         "종가가 시초가보다 높은 비율": share(g["close"])}
+    for d in (5, 20, 60, 120, 250):
+        r[f"{d}거래일 뒤(시초가 대비)"] = med(g[f"d{d}"])
+        r[f"{d}거래일 뒤 시초가보다 높은 비율"] = share(g[f"d{d}"])
+        r[f"{d}거래일 뒤 종목 수"] = int(g[f"d{d}"].notna().sum())
+    return pd.Series(r, dtype=object)
+
+
+for key, label, name in (("year", "상장 연도", "year"), (["regime", "group"], ["제도", "업종"], "regime"),
+                         (["regime", "level"], ["제도", "시초가 수준"], "open_level")):
+    x = t.groupby(key, observed=True).apply(summary, include_groups=False).reset_index()
+    x.columns = (label if isinstance(label, list) else [label]) + list(x.columns[len(label) if isinstance(label, list) else 1:])
+    x.to_csv(DOCS / f"stats_{name}.csv", index=False, encoding="utf-8-sig")
+
+mm = pd.DataFrame(rows).merge(f[["code", "day_open"]], on="code")
+mm["rel"] = mm["price"] / mm["day_open"] - 1
+wide = mm.pivot(index="time", columns="code", values="rel").sort_index().ffill()
+pd.DataFrame({"시각": wide.index, "종목 수": wide.notna().sum(axis=1), "중앙값(시초가 대비)": (wide.median(axis=1) * 100).round(1),
+              "하위 25%": (wide.quantile(.25, axis=1) * 100).round(1), "상위 25%": (wide.quantile(.75, axis=1) * 100).round(1),
+              "시초가보다 높은 비율": ((wide > 0).mean(axis=1) * 100).round(1)}).to_csv(DOCS / "stats_time.csv", index=False, encoding="utf-8-sig")
+
 import shutil
 for n in ("day1.csv", "first15.csv", "minute.csv"):
     shutil.copy(OUT / n, DOCS / n)
+if (ROOT / "output" / "kosdaq_ipo_day1.xlsx").exists():
+    shutil.copy(ROOT / "output" / "kosdaq_ipo_day1.xlsx", DOCS / "kosdaq_ipo_day1.xlsx")  # build_excel.py를 먼저 실행
 print(len(out), len(f), len(rows))

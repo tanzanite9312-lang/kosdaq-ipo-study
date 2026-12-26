@@ -14,7 +14,7 @@
 | 데이터 | 출처 | 함정 |
 |---|---|---|
 | 상장 목록·공모가·시초가·첫날 종가·업종·경쟁률 | 38커뮤니케이션 (`collect_ipo.py`) | 오래된 TLS: curl `--ciphers DEFAULT@SECLEVEL=0` 필요. 페이지당 ~5초 |
-| 일봉 | 네이버 `api.finance.naver.com/siseJson.naver` (`collect_prices.py`) | **수정주가** → 공모가를 같은 비율로 수정(adj_factor). 2025.3 넥스트레이드 이후 종가에 정규장 외 거래 섞임 → 첫날 시가·고가·저가·종가는 KIS 1분 데이터 값 우선(`d1_source`), 없으면 시가·종가는 38 값 사용 |
+| 일봉 | 네이버 `api.finance.naver.com/siseJson.naver` (`collect_prices.py`) | **수정주가** → 공모가를 같은 비율로 수정(adj_factor). 2025.3 넥스트레이드 이후 종가에 정규장 외 거래 섞임 → 첫날 시가·고가·저가·종가는 KIS 원주가 우선(`data/kis_day1.csv`, `d1_source`), 없으면 시가·종가는 38 값 사용(38은 오류 있음) |
 | 1분 데이터 (최근) | 네이버 같은 API `timeframe=minute` (`collect_minute.py`) | **최근 약 1주일만** 보관. 각 1분 마지막 체결가만 있음. 15:30 이후 행은 시간외 → 제외 |
 | 1분 데이터 (과거) | 한국투자증권 Open API (`collect_kis_minute.py`, `KIS_SETUP.md`) | 포트 9443이라 클라우드 세션 불가 → **이 PC에서 실행**. **보관 약 1년**(2026-12-26 확인: 2025-12-16부터 있음), 하루씩 사라짐. 분봉은 **수정주가** → `adj_ratio`로 원주가 복원. 코드 95로 시작하는 외국기업 2건(바로팜, 인제니아)은 데이터 없음 |
 | KIND, KRX 정보데이터시스템 | - | KIND는 해외 IP 차단, KRX는 로그인 필요 → 사용 안 함 |
@@ -23,9 +23,9 @@
 ```bash
 pip install -r requirements.txt
 python collect_ipo.py          # 목록+상세 (처음만, 느림. 캐시 data/cache_38/)
-python collect_prices.py       # 일봉 + data/day1_summary.csv (minute_first15.csv의 KIS 값을 쓰므로 KIS 수집 뒤에 다시 실행)
+python collect_prices.py       # 일봉 + data/day1_summary.csv (KIS 값을 쓰므로 KIS 수집 뒤에 다시 실행)
 python collect_minute.py       # 최근 10일 상장 종목 1분 데이터 (네이버)
-python collect_kis_minute.py probe|depth|ipo   # KIS (KIS_APP_KEY, KIS_APP_SECRET 환경 변수)
+python collect_kis_minute.py probe|depth|ipo|day1   # KIS (KIS_APP_KEY, KIS_APP_SECRET 환경 변수)
 python build_excel.py          # output/kosdaq_ipo_day1.xlsx
 python export_dashboard.py     # output/dashboard/*.csv → docs/*.csv (공유 페이지 데이터)
 ```
@@ -40,6 +40,6 @@ python export_dashboard.py     # output/dashboard/*.csv → docs/*.csv (공유 �
 - KIS 토큰 캐시는 홈 폴더 `~/.kis_token.json` (저장소 밖).
 
 ## 다음 할 일
-1. 새 상장 종목이 쌓이면 이 PC에서 `collect_kis_minute.py ipo` → `collect_prices.py` 다시 실행 (KIS 보관 1년 안에)
+1. 새 상장 종목이 쌓이면 이 PC에서 `collect_kis_minute.py ipo`, `day1` → `collect_prices.py` 다시 실행 (KIS 보관 1년 안에)
 2. 페이지는 매도 시점 중심(첫날 시각별 → 최고가 시각 분포 → 보유 기간별 → 종목별)으로 정리됨. 1분 데이터의 반도체·장비 종목이 충분히 쌓이면(지금 3개) 시각별 분석을 업종으로 나누기
 3. 분석 초점은 상장 첫날. 보호예수(의무보유) 해제일 분석은 하지 않음 (2026-12-26 결정)

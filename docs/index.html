@@ -45,6 +45,11 @@ tr.me td{color:var(--acc);font-weight:500}
 .pick{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:14px;font-size:14px;color:var(--mut)}
 .pick select{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--faint);border-radius:0;padding:0 10px;min-height:44px;max-width:100%}
 .pick select:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.pick input{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--faint);border-radius:0;padding:0 10px;min-height:44px;width:min(100%,260px)}
+.pick input:focus-visible,.files a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.files{list-style:none;padding:0;margin:10px 0 0;font-size:15px;color:var(--mut)}
+.files li{padding:8px 0;border-bottom:1px solid var(--line)}
+.files a{color:var(--ink);text-underline-offset:3px;margin-right:10px}
 .body{max-width:62ch;margin-top:6px}
 details{margin-top:56px;font-size:14px;color:var(--mut);border-top:1px solid var(--line);padding-top:6px}
 summary{cursor:pointer;color:var(--ink);min-height:44px;display:flex;align-items:center}
@@ -100,6 +105,15 @@ details li{margin-bottom:4px}
     <p class="cap">시초가 대비 수익률 중앙값. 2023년 6월 26일 이후 상장한 코스닥 종목. 종목 수는 첫날 기준이고, 상장한 지 얼마 안 된 종목은 뒤 시점에서 빠집니다.</p>
   </section>
 
+  <section id="years">
+    <h2>2018년 이후 어느 해든 첫날 종가는 시초가보다 낮은 쪽이 많았다</h2>
+    <p class="body" id="years-note"></p>
+    <div class="chart" id="years-chart" role="img" aria-label="상장 연도별 첫날 종가의 시초가 대비 중앙값 막대 그래프. 값은 아래 표에 있습니다."></div>
+    <p class="cap">막대는 첫날 종가의 시초가 대비 중앙값.</p>
+    <div class="scroll"><table id="years-table"><thead><tr><th>상장 연도</th><th>종목 수</th><th>시초가, 공모가 대비</th><th>장중 고가</th><th>첫날 종가</th><th>종가&gt;시초가</th><th>5거래일 뒤</th><th>20거래일 뒤</th><th>120거래일 뒤</th><th>250거래일 뒤</th></tr></thead><tbody></tbody></table></div>
+    <p class="cap">시초가 열을 뺀 수익률은 모두 시초가 대비 중앙값. 최근 연도는 뒤 시점까지 지난 종목만 들어갑니다. 2023년은 6월 26일 제도 변경 전후가 섞여 있습니다.</p>
+  </section>
+
   <section id="minute">
     <h2>종목마다 첫날 흐름은 크게 달랐다</h2>
     <div class="pick"><label for="stock">종목</label><select id="stock"></select></div>
@@ -110,18 +124,31 @@ details li{margin-bottom:4px}
 
   <hr>
   <section class="tight" id="semi" style="margin-top:24px">
-    <h2>반도체·장비·전자부품 신규상장 종목</h2>
+    <h2>2018년 이후 코스닥 신규상장 종목</h2>
+    <div class="pick"><label for="q">종목·업종 찾기</label><input id="q" type="search" autocomplete="off"><span id="q-count" aria-live="polite"></span></div>
     <div class="scroll tall"><table id="semi-table"><thead><tr><th>종목</th><th>상장일</th><th class="l">업종</th><th>공모가</th><th>기관경쟁률</th><th>시초가</th><th>장중 고가</th><th>첫날 종가</th><th>20거래일 후</th><th>120거래일 후</th></tr></thead><tbody></tbody></table></div>
     <p class="cap">최근 상장 순. 수익률은 공모가 대비.</p>
+  </section>
+
+  <section id="files">
+    <h2>자료 내려받기</h2>
+    <ul class="files">
+      <li><a href="kosdaq_ipo_day1.xlsx" download>전체 자료 엑셀</a> 종목별 첫날 지표와 요약</li>
+      <li><a href="stats_year.csv" download>연도별 통계</a> 2018년부터, 시초가 대비와 공모가 대비</li>
+      <li><a href="stats_regime.csv" download>제도·업종별 통계</a> 2023년 6월 26일 전후 비교</li>
+      <li><a href="stats_open_level.csv" download>시초가 수준별 통계</a> 높게 시작한 종목과 낮게 시작한 종목</li>
+      <li><a href="stats_time.csv" download>첫날 시각별 통계</a> 1분 단위 중앙값과 범위</li>
+      <li><a href="day1.csv" download>종목별 첫날과 이후 수익률</a> CSV</li>
+    </ul>
   </section>
 
   <details>
     <summary>데이터 출처와 주의할 점</summary>
     <ul>
       <li>범위: 2018년 1월 이후 코스닥 신규상장, 스팩 제외. 첫날 시세가 없는 2건 제외.</li>
-      <li>출처: 공모가·업종·경쟁률은 38커뮤니케이션, 상장 이후 일봉은 네이버 차트. 첫날 시초가·고가·저가·종가는 2025년 12월 16일 이후 상장 종목은 한국투자증권 정규장 데이터, 그 전은 38커뮤니케이션(시초가·종가)과 네이버(고가·저가).</li>
+      <li>출처: 공모가·업종·경쟁률은 38커뮤니케이션, 상장 이후 일봉은 네이버 차트. 첫날 시초가·고가·저가·종가는 한국투자증권 정규장 데이터(상장 당시 가격).</li>
       <li>네이버 일봉은 무상증자 등을 반영한 수정주가라서, 공모가도 같은 비율로 수정해 수익률을 계산했습니다.</li>
-      <li>2025년 3월 넥스트레이드 출범 이후 2025년 12월 15일까지 상장한 종목은 장중 고가·저가에 정규장 외 거래가 섞였을 수 있습니다.</li>
+      <li>2025년 3월 넥스트레이드 출범 이후의 네이버 일봉에는 정규장 외 거래가 섞였을 수 있어, 5거래일 뒤 등 이후 수익률이 조금 다를 수 있습니다.</li>
       <li>첫날 시각별 분석은 1분 데이터가 있는 2025년 12월 16일 이후 상장 종목만 썼습니다. 그 전의 1분 데이터는 구할 수 없었습니다. 새 상장 종목은 매일 자동으로 더해집니다.</li>
       <li>매도 규칙은 고점 대비 −5, −10, −15, −20, −30%를 시험해 본 뒤 두 개만 실었습니다. 지나간 자료에 맞춰 본 것이라 앞으로도 같다는 뜻은 아닙니다. 우연 여부는 2026년 12월 26일 기준 63개 종목으로 판단했습니다.</li>
       <li>시각별 값은 그 1분의 마지막 체결가입니다. 실제로 판 가격, 수수료, 세금은 반영하지 않았습니다.</li>
@@ -377,12 +404,43 @@ function drawStock() {
     }).on('pointerleave', () => { tip.hidden = true; });
 }
 
+function yearStats() {
+  const rel = (r, k) => r[k] == null ? null : ((100 + r[k]) / (100 + r.ret_open) - 1) * 100;
+  return d3.groups(ipo, (r) => r.list_date.slice(0, 4)).sort((a, b) => a[0].localeCompare(b[0])).map(([y, g]) => {
+    const m = (k) => median(g.map((r) => rel(r, k)));
+    return {y, n: g.length, open: median(g.map((r) => r.ret_open)), high: m('ret_high'), close: m('ret_close'), up: ratio(g, (r) => r.ret_close > r.ret_open), later: ['ret_d5', 'ret_d20', 'ret_d120', 'ret_d250'].map(m)};
+  });
+}
+function drawYearsText() {
+  const ys = yearStats(), best = ys.reduce((a, b) => b.up > a.up ? b : a), worst = ys.reduce((a, b) => b.up < a.up ? b : a);
+  $('#years-note').textContent = `1분 데이터가 없는 기간도 첫날 시가·고가·저가·종가는 있어서 ${ipo.length}개 종목을 모두 볼 수 있습니다. 종가가 시초가보다 높았던 비율은 가장 좋았던 ${best.y}년이 ${share(best.up)}, 가장 나빴던 ${worst.y}년이 ${share(worst.up)}였습니다.`;
+  $('#years-table tbody').innerHTML = ys.map((r) => `<tr><td>${r.y}</td><td>${r.n}</td><td>${pct(r.open)}</td><td>${pct(r.high)}</td><td>${pct(r.close)}</td><td>${share(r.up)}</td>${r.later.map((v) => `<td>${pct(v)}</td>`).join('')}</tr>`).join('');
+}
+function drawYears() {
+  const el = $('#years-chart'); el.innerHTML = '';
+  const ys = yearStats(), W = el.clientWidth, H = 260, m = {t: 28, r: 10, b: 24, l: 10};
+  const x = d3.scaleBand().domain(ys.map((r) => r.y)).range([m.l, W - m.r]);
+  const y = d3.scaleLinear().domain([Math.min(0, ...ys.map((r) => r.close)), Math.max(0, ...ys.map((r) => r.close))]).range([H - m.b, m.t]);
+  const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H);
+  const g = svg.append('g').selectAll('g').data(ys).join('g').attr('transform', (r) => `translate(${x(r.y) + x.bandwidth() / 2},0)`);
+  g.append('path').attr('d', (r) => { const h = Math.abs(y(r.close) - y(0)), q = Math.min(4, h), s = r.close < 0 ? 1 : -1; return `M-12,${y(0)}v${s * (h - q)}q0,${s * q} ${q},${s * q}h${24 - 2 * q}q${q},0 ${q},${-s * q}v${-s * (h - q)}z`; }).style('fill', (r) => r === ys.reduce((a, b) => b.close < a.close ? b : a) ? 'var(--acc)' : 'var(--faint)');
+  g.append('text').attr('y', (r) => y(r.close) + (r.close < 0 ? 16 : -7)).attr('text-anchor', 'middle').text((r) => pct(r.close, 0)).style('fill', 'var(--ink)').style('font-size', '13px');
+  g.append('text').attr('y', 16).attr('text-anchor', 'middle').text((r) => W < 480 ? "'" + r.y.slice(2) : r.y);
+  svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(0)).attr('y2', y(0)).style('stroke', 'var(--ink)');
+  const tip = addTip(el);
+  g.append('rect').attr('x', -x.bandwidth() / 2).attr('width', x.bandwidth()).attr('height', H).attr('fill', 'transparent')
+    .on('pointerenter', (ev, r) => { tip.innerHTML = `<strong>${r.y}년 상장 ${r.n}개</strong><div>첫날 종가 ${pct(r.close)} (시초가 대비)</div><div>종가가 더 높았던 종목 ${share(r.up)}</div>`; tip.hidden = false; tip.style.left = Math.max(0, Math.min(x(r.y) + x.bandwidth(), W - tip.offsetWidth - 4)) + 'px'; tip.style.top = H - 80 + 'px'; })
+    .on('pointerleave', () => { tip.hidden = true; });
+}
+
 function drawSemi() {
-  $('#semi-table tbody').innerHTML = ipo.filter((r) => r.group === '반도체·장비').map((r) =>
+  const q = $('#q').value.trim().toLowerCase(), list = ipo.filter((r) => !q || `${r.name} ${r.sector} ${r.code}`.toLowerCase().includes(q));
+  $('#q-count').textContent = `${list.length}개`;
+  $('#semi-table tbody').innerHTML = list.map((r) =>
     `<tr><td>${esc(r.name)}</td><td>${esc(r.list_date)}</td><td class="l">${esc(r.sector)}</td><td>${won(r.offer)}</td><td>${r.inst_competition == null ? '–' : Math.round(r.inst_competition).toLocaleString('ko-KR') + ':1'}</td>${[r.ret_open, r.ret_high, r.ret_close, r.ret_d20, r.ret_d120].map((v) => `<td>${pct(v)}</td>`).join('')}</tr>`).join('');
 }
 
-function drawCharts() { drawWhen(); drawPeak(); drawRules(); drawPath(); drawStock(); }
+function drawCharts() { drawWhen(); drawPeak(); drawRules(); drawYears(); drawPath(); drawStock(); }
 
 Promise.all(['day1.csv', 'minute.csv', 'first15.csv'].map((f) => fetch(f).then((r) => { if (!r.ok) throw new Error(f); return r.text(); })))
   .then(([a, b, c]) => {
@@ -391,7 +449,7 @@ Promise.all(['day1.csv', 'minute.csv', 'first15.csv'].map((f) => fetch(f).then((
     const toMin = (t) => { const [h, mm] = t.split(':').map(Number); return h * 60 + mm; };
     minute = d3.csvParse(b, (r) => ({code: r.code, name: r.name, t: toMin(r.time), price: +r.price, ret: +r.ret * 100}));
     first15 = d3.csvParse(c, (r) => ({...r, offer: +r.offer, day_open: +r.day_open, price_0915: +r.price_0915, high_15m: +r.high_15m, day_high_1m: +r.day_high_1m, day_high_true: +r.day_high_true, day_close: +r.day_close, high_time: toMin(r.day_high_true_time)}));
-    buildPaths(); buildRules(); drawText(); drawRulesText(); fillStocks(); legendPath(); drawSemi(); drawCharts();
+    buildPaths(); buildRules(); drawText(); drawRulesText(); drawYearsText(); $('#q').addEventListener('input', drawSemi); fillStocks(); legendPath(); drawSemi(); drawCharts();
     let last = 0;
     const ro = new ResizeObserver(() => { const w = $('#path-chart').clientWidth; if (Math.abs(w - last) > 2) { last = w; drawCharts(); } });
     ro.observe($('#path-chart'));
