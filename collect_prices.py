@@ -51,8 +51,21 @@ def load_universe():
     return df
 
 
+def load_kis_day1():
+    """KIS 1분 데이터가 있는 종목의 첫날 정규장 시가·고가·저가·종가 (상장 당시 원주가)."""
+    f = DATA / "minute_first15.csv"
+    if not f.exists():
+        return {}
+    df = pd.read_csv(f, dtype={"code": str, "date": str})
+    if "source" not in df:
+        return {}
+    df = df[df["source"] == "KIS"]
+    return {(r.code, r.date): r for r in df.itertuples()}
+
+
 def main():
     uni = load_universe()
+    kis = load_kis_day1()
     out = []
     for i, r in enumerate(uni.itertuples()):
         start = r.list_dt.strftime("%Y%m%d")
@@ -73,17 +86,20 @@ def main():
             d1 = px.iloc[0]
             # 네이버 일봉은 수정주가 → 38의 실제 시초가와의 비율로 수정계수 산출.
             # 수정 공모가(o)를 기준으로 모든 수익률을 계산하면 이후 날짜까지 일관됨.
-            open38, close38 = num(r.open_price), num(r.day1_close)
+            # KIS 값이 있으면(2025-12-16 이후 상장) 38보다 우선: 38 시초가 오류·시간외 종가 혼입 방지
+            k = kis.get((r.code, start))
+            open38, close38 = (k.day_open, k.day_close) if k else (num(r.open_price), num(r.day1_close))
             adj = d1.open / open38 if open38 else 1.0
             o = r.offer * adj
-            # 첫날 시초가·종가는 KRX 정규장 기준인 38 값(미수정), 고가·저가는 네이버/수정계수
+            # KIS가 없으면 첫날 시초가·종가는 38 값(미수정), 고가·저가는 네이버/수정계수
             # (2025.3 넥스트레이드 출범 이후 네이버 일봉엔 정규장 외 거래가 섞일 수 있음 → nxt_era 표시)
             op = open38 or d1.open / adj
             cl = close38 or d1.close / adj
-            hi, lo = d1.high / adj, d1.low / adj
+            hi, lo = (k.day_high_true, k.day_low_true) if k else (d1.high / adj, d1.low / adj)
             rec.update(adj_factor=round(adj, 6), offer_adj=o,
                        nxt_era=r.list_dt >= pd.Timestamp("2025-03-04"),
                        d1_open=op, d1_high=round(hi), d1_low=round(lo), d1_close=cl,
+                       d1_source="KIS" if k else "38+네이버",
                        d1_volume=d1.volume,
                        ret_open=op / r.offer - 1, ret_high=hi / r.offer - 1,
                        ret_low=lo / r.offer - 1, ret_close=cl / r.offer - 1,
@@ -92,7 +108,9 @@ def main():
                 if len(px) > n:
                     rec[f"ret_d{n}"] = px.iloc[n]["close"] / o - 1
             # 상장 후 1년 내 최고가(종가 기준)와 도달 거래일
-            c = px["close"].reset_index(drop=True)
+            c = px["close"].reset_index(drop=True).astype(float)
+            if k:
+                c.iloc[0] = cl * adj
             rec.update(max_close_ret=c.max() / o - 1, max_close_day=int(c.idxmax()))
         out.append(rec)
         if i % 100 == 0:
