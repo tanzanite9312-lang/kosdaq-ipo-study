@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>코스닥 신규상장 첫날 주가</title>
-<meta name="claude:search" content="2018년 이후 코스닥 신규상장 종목의 상장 첫날 시초가, 장중 고가, 종가와 이후 수익률을 공모가 대비로 정리한 데이터 리포트. 제도 변경 전후 비교 선 그래프, 종목별 산점도, 최근 상장 종목의 첫날 1분 흐름과 최고가 시각, 반도체 장비 업종 종목표. 공모주, IPO 새내기주 분석.">
+<title>코스닥 신규상장, 언제 파는 게 나았나</title>
+<meta name="claude:search" content="코스닥 신규상장 종목을 상장 첫날 몇 시에, 또는 며칠 뒤에 팔았을 때 결과가 어땠는지 정리한 데이터 리포트. 첫날 시각별 시초가 대비 주가, 최고가가 나온 시각 분포, 보유 기간별 수익률, 종목별 1분 흐름, 반도체 장비 업종 종목표. 공모주, IPO 새내기주 매도 시점 분석.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -42,11 +42,10 @@ th:first-child,td:first-child,.l{text-align:left}
 tr.me td{color:var(--acc);font-weight:500}
 .tall{max-height:520px;overflow:auto}
 .tall th{position:sticky;top:0;background:var(--bg)}
-.minis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:28px 32px;margin-top:18px}
-.mini h3{font-size:15px;font-weight:500;margin:0;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
-.mini h3 span{color:var(--mut);font-weight:400;font-size:13px}
-.mini .chart{min-height:190px;margin-top:4px}
-.mini p{font-size:14px;color:var(--mut);margin-top:4px}
+.pick{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:14px;font-size:14px;color:var(--mut)}
+.pick select{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--faint);border-radius:0;padding:0 10px;min-height:44px;max-width:100%}
+.pick select:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.body{max-width:62ch;margin-top:6px}
 details{margin-top:56px;font-size:14px;color:var(--mut);border-top:1px solid var(--line);padding-top:6px}
 summary{cursor:pointer;color:var(--ink);min-height:44px;display:flex;align-items:center}
 details ul{padding-left:18px;margin:4px 0 0}
@@ -57,32 +56,41 @@ details li{margin-bottom:4px}
 <body>
 <main>
   <header>
-    <h1 id="headline">코스닥 신규상장 첫날 주가, 2018년부터</h1>
+    <h1 id="headline">코스닥 신규상장, 언제 파는 게 나았나</h1>
     <p class="lede" id="lede">데이터를 불러오는 중…</p>
   </header>
 
-  <section class="tight" id="path">
-    <h2>상장 직후가 가장 높았고, 그 뒤로는 내려왔다</h2>
-    <div class="legend" id="path-legend"></div>
-    <div class="chart" id="path-chart" role="img" aria-label="제도와 업종별로 상장 후 경과일에 따른 공모가 대비 수익률 중앙값을 보여주는 선 그래프"></div>
-    <p class="cap">공모가 대비 수익률 중앙값. 실선은 코스닥 전체, 점선은 반도체·장비·전자부품 업종. 이름을 누르면 그 선만 남습니다.</p>
+  <section class="tight" id="when">
+    <h2>첫날은 오전에 버티고 오후에 밀렸다</h2>
+    <p class="body" id="when-note"></p>
+    <div class="chart" id="when-chart" role="img" aria-label="상장 첫날 시각별 시초가 대비 주가의 중앙값과 가운데 절반 범위를 보여주는 선 그래프. 값은 아래 표에 있습니다."></div>
+    <p class="cap" id="when-cap"></p>
+    <div class="scroll"><table id="when-table"><thead><tr><th>판 시각</th><th>시초가 대비</th><th>시초가보다 높았던 종목</th><th>종가보다 높았던 종목</th><th>공모가 대비</th></tr></thead><tbody></tbody></table></div>
   </section>
 
-  <section class="tight" id="compare">
-    <div class="scroll"><table id="compare-table"><thead><tr><th>구분</th><th>종목 수</th><th>시초가</th><th>장중 고가</th><th>첫날 종가</th><th>종가&gt;시초가</th><th>종가&lt;공모가</th><th>20거래일 후</th><th>120거래일 후</th><th>250거래일 후</th></tr></thead><tbody></tbody></table></div>
-    <p class="cap">반도체·장비 업종군(현행 제도)은 색으로 표시했습니다.</p>
+  <section id="peak">
+    <h2 id="peak-title">최고가는 장 초반에 몰렸다</h2>
+    <p class="body" id="peak-note"></p>
+    <div class="chart" id="peak-chart" role="img" aria-label="하루 최고가가 나온 시각을 30분 단위로 센 막대 그래프"></div>
+    <p class="cap">하루 최고가가 나온 시각별 종목 수, 30분 단위. 최고가는 지나고 나서야 알 수 있어서, 이 시각에 팔면 최고가에 판다는 뜻은 아닙니다.</p>
+  </section>
+
+  <section id="hold">
+    <h2>첫날을 넘겨 들고 가면 대체로 더 낮아졌다</h2>
+    <p class="body" id="hold-note"></p>
+    <div class="legend" id="path-legend"></div>
+    <div class="chart" id="path-chart" role="img" aria-label="제도와 업종별로 상장 후 경과일에 따른 공모가 대비 수익률 중앙값을 보여주는 선 그래프"></div>
+    <p class="cap">공모가 대비 수익률 중앙값. 실선은 코스닥 전체, 점선은 반도체·장비·전자부품 업종. 현행은 2023년 6월 26일 이후 상장. 이름을 누르면 그 선만 남습니다.</p>
+    <div class="scroll"><table id="hold-table"><thead><tr><th>판 시점</th><th>전체, 공모가 대비</th><th>전체, 시초가보다 높았던 종목</th><th>반도체·장비, 공모가 대비</th><th>반도체·장비, 시초가보다 높았던 종목</th></tr></thead><tbody></tbody></table></div>
+    <p class="cap" id="hold-cap"></p>
   </section>
 
   <section id="minute">
-    <h2>첫날 최고가는 몇 시에 나왔나</h2>
-    <p class="cap" style="margin-top:4px">최근 상장 종목의 첫날 1분 흐름. 회색 띠가 첫 15분, 빈 원은 15분 안의 최고점, 채운 원은 하루 최고점입니다. 1분 데이터는 2025년 12월 중순 이후 상장 종목부터 있고, 새로 상장하는 종목은 매일 자동으로 모읍니다.</p>
-    <div class="minis" id="minis"></div>
-  </section>
-
-  <section id="scatter">
-    <h2>제도가 바뀐 뒤 첫날 등락 폭이 훨씬 커졌다</h2>
-    <div class="chart" id="scatter-chart" role="img" aria-label="상장일별 종목의 첫날 종가 공모가 대비 수익률 산점도"></div>
-    <p class="cap">점 하나가 한 종목의 첫날 종가(공모가 대비). 색 점이 반도체·장비·전자부품, 세로 점선이 2023년 6월 26일 제도 변경일.</p>
+    <h2>종목마다 첫날 흐름은 크게 달랐다</h2>
+    <div class="pick"><label for="stock">종목</label><select id="stock"></select></div>
+    <div class="chart" id="stock-chart" role="img" aria-label="선택한 종목의 상장 첫날 1분 흐름"></div>
+    <p class="body" id="stock-note"></p>
+    <p class="cap">회색 띠가 첫 15분, 빈 원은 15분 안의 최고점, 채운 원은 하루 최고점(각 1분의 마지막 체결가 기준).</p>
   </section>
 
   <hr>
@@ -99,6 +107,9 @@ details li{margin-bottom:4px}
       <li>출처: 공모가·업종·경쟁률은 38커뮤니케이션, 상장 이후 일봉은 네이버 차트. 첫날 시초가·고가·저가·종가는 2025년 12월 16일 이후 상장 종목은 한국투자증권 정규장 데이터, 그 전은 38커뮤니케이션(시초가·종가)과 네이버(고가·저가).</li>
       <li>네이버 일봉은 무상증자 등을 반영한 수정주가라서, 공모가도 같은 비율로 수정해 수익률을 계산했습니다.</li>
       <li>2025년 3월 넥스트레이드 출범 이후 2025년 12월 15일까지 상장한 종목은 장중 고가·저가에 정규장 외 거래가 섞였을 수 있습니다.</li>
+      <li>첫날 시각별 분석은 1분 데이터가 있는 2025년 12월 16일 이후 상장 종목만 썼습니다. 그 전의 1분 데이터는 구할 수 없었습니다. 새 상장 종목은 매일 자동으로 더해집니다.</li>
+      <li>시각별 값은 그 1분의 마지막 체결가입니다. 실제로 판 가격, 수수료, 세금은 반영하지 않았습니다.</li>
+      <li>의무보유가 걸린 주식은 해제일 전에 팔 수 없습니다. 이 페이지는 해제일 전후를 따로 분석하지 않았습니다.</li>
       <li>1분 데이터는 각 1분의 마지막 체결가라서, 1분 기준 최고가가 실제 장중 최고가보다 조금 낮을 수 있습니다.</li>
       <li>제도: 2023년 6월 26일부터 상장 첫날 가격 범위가 공모가의 60~400%. 이전에는 시초가를 공모가의 90~200%에서 정한 뒤 ±30%(공모가 기준 63~260%).</li>
       <li>과거 수익률이 앞으로의 수익률을 보장하지 않습니다.</li>
@@ -115,6 +126,8 @@ const share = (v) => v == null ? '–' : v.toFixed(0) + '%';
 const won = (v) => v == null ? '–' : Math.round(v).toLocaleString('ko-KR');
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const median = (a) => { const v = a.filter((x) => x != null).sort((x, y) => x - y); if (!v.length) return null; const m = v.length >> 1; return v.length % 2 ? v[m] : (v[m - 1] + v[m]) / 2; };
+const quant = (a, p) => d3.quantile(a.filter((v) => v != null), p);
+const ratio = (a, f) => a.length ? 100 * a.filter(f).length / a.length : null;
 const hm = (v) => `${Math.floor(v / 60)}:${String(v % 60).padStart(2, '0')}`;
 
 const SERIES = [
@@ -128,28 +141,88 @@ const STEPS = [['시초가', 'ret_open'], ['첫날 종가', 'ret_close'], ['5일
 let ipo = [], minute = [], first15 = [];
 const picked = new Set(); let hover = null;
 const pick = (regime, group) => ipo.filter((r) => r.regime === regime && (group === '전체' || r.group === group));
-function stats(g) {
-  return {
-    n: g.length,
-    open: median(g.map((r) => r.ret_open)), high: median(g.map((r) => r.ret_high)), close: median(g.map((r) => r.ret_close)),
-    cgo: 100 * g.filter((r) => r.close_vs_open > 0).length / g.length,
-    below: 100 * g.filter((r) => r.ret_close < 0).length / g.length,
-    d20: median(g.map((r) => r.ret_d20)), d120: median(g.map((r) => r.ret_d120)), d250: median(g.map((r) => r.ret_d250)),
-  };
+
+// 첫날 1분 흐름을 시초가 대비로 맞춘 표. 거래가 멈춘 분은 직전 가격을 이어 씀.
+let paths = [], curve = [];
+const CLOSE = 930;
+function buildPaths() {
+  const by = d3.group(minute, (r) => r.code);
+  paths = first15.filter((r) => by.has(r.code) && r.day_open > 0).map((r) => {
+    const at = new Map(by.get(r.code).map((m) => [m.t, m.price]));
+    const rel = new Map(); let last = r.day_open;
+    for (let t = 540; t <= CLOSE; t++) { last = at.get(t) ?? last; if (t < 920 || t === CLOSE) rel.set(t, (last / r.day_open - 1) * 100); }
+    return {r, rel, close: rel.get(CLOSE), base: r.day_open / r.offer};
+  });
+  curve = [...(paths[0]?.rel.keys() ?? [])].map((t) => { const v = paths.map((p) => p.rel.get(t)); return {t, med: median(v), q1: quant(v, .25), q3: quant(v, .75), up: ratio(v, (x) => x > 0)}; });
+}
+const at = (t) => curve.find((c) => c.t === t);
+
+function drawText() {
+  const n = paths.length, ten = at(600), two = at(840), end = at(CLOSE);
+  $('#headline').textContent = `첫날 판다면 오전이 나았다. 시초가 대비 10시 ${pct(ten.med, 0)}, 종가 ${pct(end.med, 0)}`;
+  const now = pick('현행', '전체'), semi = pick('현행', '반도체·장비');
+  $('#lede').innerHTML = `2025년 12월 이후 코스닥에 상장한 ${n}개 종목(스팩 제외)의 중앙값입니다. 종가가 시초가보다 높았던 종목은 <span class="acc">${share(end.up)}</span>뿐이었습니다. 더 오래 들고 가도 비슷했습니다. 2023년 6월 이후 상장한 ${now.length}개로 넓혀 보면, 20거래일 뒤 시초가보다 높았던 종목은 ${share(beat(now, 'ret_d20').share)}였습니다.`;
+  const up = paths.filter((p) => p.rel.get(555) > 0), dn = paths.filter((p) => p.rel.get(555) <= 0);
+  const later = (g) => share(ratio(g, (p) => p.close > p.rel.get(555)));
+  $('#when-note').textContent = `10시까지는 시초가 근처였고, 14시에는 ${pct(two.med, 0)}까지 내려왔습니다. 9시 15분에 시초가보다 위였던 ${up.length}개 중 거기서 종가까지 더 오른 종목은 ${later(up)}, 시초가 이하였던 ${dn.length}개 중에는 ${later(dn)}였습니다. 초반 흐름이 좋아도 끝까지 들고 가는 쪽이 유리하지는 않았습니다.`;
+  $('#when-cap').textContent = `시초가 대비 주가. 선은 ${n}개 종목의 중앙값, 옅은 띠는 가운데 절반의 범위. 이 중 반도체·장비 업종은 ${paths.filter((p) => ipo.find((r) => r.code === p.r.code)?.group === '반도체·장비').length}개뿐이라 따로 나누지 않았습니다.`;
+  const T = [[545, '9:05'], [555, '9:15'], [570, '9:30'], [600, '10:00'], [660, '11:00'], [720, '12:00'], [780, '13:00'], [840, '14:00'], [900, '15:00'], [CLOSE, '종가']];
+  $('#when-table tbody').innerHTML = T.map(([t, l]) => `<tr><td>${l}</td><td>${pct(at(t).med)}</td><td>${share(at(t).up)}</td><td>${t === CLOSE ? '–' : share(ratio(paths, (p) => p.rel.get(t) > p.close))}</td><td>${pct(median(paths.map((p) => (p.base * (1 + p.rel.get(t) / 100) - 1) * 100)))}</td></tr>`).join('');
+  $('#hold-note').textContent = `120거래일 뒤 시초가보다 높았던 종목은 전체 ${share(beat(now, 'ret_d120').share)}, 반도체·장비 ${share(beat(semi, 'ret_d120').share)}였습니다. 다만 반도체·장비는 5거래일 뒤까지 ${share(beat(semi, 'ret_d5').share)}가 시초가보다 높아, 전체(${share(beat(now, 'ret_d5').share)})보다 천천히 내려왔습니다.`;
+  $('#hold-table tbody').innerHTML = STEPS.map(([l, k]) => { const a = beat(now, k), b = beat(semi, k), o = k === 'ret_open'; return `<tr><td>${l === '시초가' || l === '첫날 종가' ? l : l.replace('일', '거래일 뒤')}</td><td>${pct(a.med)}</td><td>${o ? '–' : share(a.share)}</td><td>${pct(b.med)}</td><td>${o ? '–' : share(b.share)}</td></tr>`; }).join('');
+  $('#hold-cap').textContent = `현행 제도에서 상장한 전체 ${now.length}개, 반도체·장비 ${semi.length}개. 상장한 지 얼마 안 된 종목은 뒤 시점에서 빠져, 250거래일 뒤는 각각 ${beat(now, 'ret_d250').n}개, ${beat(semi, 'ret_d250').n}개입니다. 반도체·장비는 수가 적어 한두 종목에도 비율이 크게 움직입니다.`;
+}
+function beat(g, k) { const v = g.filter((r) => r[k] != null); return {n: v.length, med: median(v.map((r) => r[k])), share: ratio(v, (r) => r[k] > r.ret_open)}; }
+
+function drawWhen() {
+  const el = $('#when-chart'); el.innerHTML = '';
+  const W = el.clientWidth, H = Math.max(300, Math.min(400, W * 0.42)), m = {t: 14, r: 62, b: 28, l: 46};
+  const x = d3.scaleLinear().domain([540, CLOSE]).range([m.l, W - m.r]);
+  const y = d3.scaleLinear().domain([Math.min(...curve.map((c) => c.q1)), Math.max(0, ...curve.map((c) => c.q3))]).nice().range([H - m.b, m.t]);
+  const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H);
+  svg.append('g').attr('class', 'grid').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickSize(-(W - m.l - m.r)).tickFormat((v) => (v > 0 ? '+' : '') + v + '%'));
+  svg.append('g').attr('class', 'axis').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).tickValues(W < 480 ? [540, 660, 780, 900] : [540, 600, 660, 720, 780, 840, 900]).tickFormat(hm).tickPadding(8)).select('.domain').remove();
+  svg.append('path').attr('d', d3.area().x((c) => x(c.t)).y0((c) => y(c.q1)).y1((c) => y(c.q3))(curve)).style('fill', 'var(--acc)').style('opacity', .1);
+  svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(0)).attr('y2', y(0)).style('stroke', 'var(--ink)');
+  svg.append('text').attr('x', W - m.r + 8).attr('y', y(0) + 4).text('시초가').style('fill', 'var(--ink)');
+  svg.append('path').attr('d', d3.line().x((c) => x(c.t)).y((c) => y(c.med))(curve)).attr('fill', 'none').style('stroke', 'var(--acc)').style('stroke-width', 2).style('stroke-linejoin', 'round');
+  const end = curve.at(-1);
+  svg.append('circle').attr('cx', x(end.t)).attr('cy', y(end.med)).attr('r', 4).style('fill', 'var(--acc)');
+  svg.append('text').attr('x', x(end.t) + 9).attr('y', y(end.med) + 4).text(pct(end.med, 0)).style('fill', 'var(--ink)').style('font-size', '13px');
+  const rule = svg.append('line').attr('y1', m.t).attr('y2', H - m.b).style('stroke', 'var(--faint)').style('display', 'none');
+  const tip = addTip(el);
+  svg.append('rect').attr('x', m.l).attr('y', m.t).attr('width', W - m.l - m.r).attr('height', H - m.t - m.b).attr('fill', 'transparent')
+    .on('pointermove', (ev) => {
+      const t = x.invert(d3.pointer(ev)[0]), c = curve.reduce((a, b) => Math.abs(b.t - t) < Math.abs(a.t - t) ? b : a);
+      rule.attr('x1', x(c.t)).attr('x2', x(c.t)).style('display', null);
+      tip.innerHTML = `<strong>${c.t === CLOSE ? '종가' : hm(c.t)}</strong><div>중앙값 ${pct(c.med)}</div><div>가운데 절반 ${pct(c.q1, 0)} ~ ${pct(c.q3, 0)}</div><div>시초가보다 높은 종목 ${share(c.up)}</div>`;
+      tip.hidden = false;
+      tip.style.left = (x(c.t) + 12 + tip.offsetWidth > W ? x(c.t) - 12 - tip.offsetWidth : x(c.t) + 12) + 'px'; tip.style.top = '4px';
+    }).on('pointerleave', () => { tip.hidden = true; rule.style('display', 'none'); });
 }
 
-function drawHeader() {
-  const now = stats(pick('현행', '전체')), old = stats(pick('이전', '전체'));
-  $('#headline').textContent = `코스닥 새내기주는 공모가보다 ${pct(now.open, 0)} 높게 시작했지만, ${Math.round(100 - now.cgo)}%는 시초가보다 낮게 끝났다`;
-  $('#lede').innerHTML = `2023년 6월 26일부터 상장 첫날 가격 범위가 공모가의 60~400%로 넓어졌습니다. 그 뒤 상장한 코스닥 ${now.n}개 종목(스팩 제외)의 중앙값을 보면 장중 고가는 공모가 대비 ${pct(now.high, 0)}까지 갔다가 종가는 ${pct(now.close, 0)}, 120거래일 뒤에는 <span class="acc">${pct(now.d120, 0)}</span>였습니다. 이전 제도에서는 종가 ${pct(old.close, 0)}, 120거래일 뒤 ${pct(old.d120, 0)}였습니다.`;
-}
-
-function drawCompare() {
-  $('#compare-table tbody').innerHTML = SERIES.map((s) => {
-    const t = stats(pick(s.regime, s.group));
-    const me = s.regime === '현행' && s.group === '반도체·장비';
-    return `<tr${me ? ' class="me"' : ''}><td>${s.regime === '현행' ? '현행' : '이전'} · ${esc(s.group)}</td><td>${t.n}</td>${[t.open, t.high, t.close].map((v) => `<td>${pct(v)}</td>`).join('')}<td>${share(t.cgo)}</td><td>${share(t.below)}</td>${[t.d20, t.d120, t.d250].map((v) => `<td>${pct(v)}</td>`).join('')}</tr>`;
-  }).join('');
+function drawPeak() {
+  const el = $('#peak-chart'); el.innerHTML = '';
+  const ts = first15.map((r) => r.high_time), n = ts.length;
+  const bins = d3.range(540, 931, 30).map((t) => ({t, n: ts.filter((v) => v >= t && v < t + 30).length}));
+  bins.at(-2).n += bins.at(-1).n; bins.pop(); // 15:30 종가 단일가는 마지막 칸에 포함
+  const early = (k) => ts.filter((v) => v < 540 + k).length;
+  $('#peak-title').textContent = `${n}개 중 ${early(30)}개는 첫 30분 안에 최고가가 나왔다`;
+  $('#peak-note').textContent = `첫 5분 안이 ${early(5)}개, 첫 15분 안이 ${early(15)}개입니다. 정오 이후에 최고가를 새로 쓴 종목은 ${ts.filter((v) => v >= 720).length}개였습니다.`;
+  const W = el.clientWidth, H = 300, m = {t: 24, r: 10, b: 28, l: 10};
+  const x = d3.scaleBand().domain(bins.map((b) => b.t)).range([m.l, W - m.r]);
+  const y = d3.scaleLinear().domain([0, d3.max(bins, (b) => b.n)]).range([H - m.b, m.t]);
+  const bw = Math.min(24, x.bandwidth() - 2);
+  const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H);
+  const g = svg.append('g').selectAll('g').data(bins).join('g').attr('transform', (b) => `translate(${x(b.t) + x.bandwidth() / 2},0)`);
+  g.filter((b) => b.n > 0).append('path').attr('d', (b) => { const h = y(0) - y(b.n), r = Math.min(4, h); return `M${-bw / 2},${y(0)}v${-(h - r)}q0,${-r} ${r},${-r}h${bw - 2 * r}q${r},0 ${r},${r}v${h - r}z`; }).style('fill', (b, i) => b.t === 540 ? 'var(--acc)' : 'var(--faint)');
+  g.append('text').attr('y', (b) => y(b.n) - 7).attr('text-anchor', 'middle').text((b) => b.n || '').style('fill', 'var(--ink)').style('font-size', '13px');
+  g.filter((b) => b.t % (W < 480 ? 120 : 60) === (W < 480 ? 60 : 0)).append('text').attr('y', H - 8).attr('text-anchor', 'middle').text((b) => hm(b.t));
+  svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(0)).attr('y2', y(0)).style('stroke', 'var(--ink)');
+  const tip = addTip(el);
+  g.append('rect').attr('x', -x.bandwidth() / 2).attr('y', m.t).attr('width', x.bandwidth()).attr('height', H - m.t - m.b).attr('fill', 'transparent')
+    .on('pointerenter', (ev, b) => { tip.innerHTML = `<strong>${hm(b.t)}~${b.t === 900 ? '15:30' : hm(b.t + 29)}</strong>${b.n}개 (${share(100 * b.n / n)})`; tip.hidden = false; tip.style.left = Math.max(0, Math.min(x(b.t) + x.bandwidth(), W - tip.offsetWidth - 4)) + 'px'; tip.style.top = '30px'; })
+    .on('pointerleave', () => { tip.hidden = true; });
 }
 
 function legendPath() {
@@ -210,68 +283,38 @@ function drawPath() {
   highlight();
 }
 
-function drawScatter() {
-  const el = $('#scatter-chart'); el.innerHTML = '';
-  const parse = d3.utcParse('%Y-%m-%d');
-  const rows = ipo.filter((r) => r.ret_close != null).map((r) => ({...r, dt: parse(r.list_date)}))
-    .sort((a, b) => (a.group === '반도체·장비') - (b.group === '반도체·장비'));
-  const W = el.clientWidth, H = Math.max(280, Math.min(380, W * 0.4)), m = {t: 10, r: 10, b: 28, l: 46};
-  const x = d3.scaleUtc().domain(d3.extent(rows, (r) => r.dt)).range([m.l, W - m.r]);
-  const y = d3.scaleLinear().domain(d3.extent([0, ...rows.map((r) => r.ret_close)])).nice().range([H - m.b, m.t]);
+function fillStocks() {
+  const el = $('#stock');
+  el.innerHTML = [...first15].sort((a, b) => b.date.localeCompare(a.date)).map((r) => `<option value="${esc(r.code)}">${esc(r.name)} (${esc(r.date)})</option>`).join('');
+  el.addEventListener('change', drawStock);
+}
+function drawStock() {
+  const el = $('#stock-chart'), it = first15.find((r) => r.code === $('#stock').value); el.innerHTML = '';
+  const rs = minute.filter((r) => r.code === it?.code);
+  if (!rs.length) return;
+  const W = el.clientWidth, H = 300, m = {t: 12, r: 10, b: 28, l: 52};
+  const x = d3.scaleLinear().domain([540, CLOSE]).range([m.l, W - m.r]);
+  const y = d3.scaleLinear().domain(d3.extent([0, ...rs.map((r) => r.ret)])).nice().range([H - m.b, m.t]);
   const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H);
+  svg.append('rect').attr('x', x(540)).attr('width', x(555) - x(540)).attr('y', m.t).attr('height', H - m.t - m.b).style('fill', 'var(--band)');
   svg.append('g').attr('class', 'grid').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickSize(-(W - m.l - m.r)).tickFormat((v) => (v > 0 ? '+' : '') + v + '%'));
-  svg.append('g').attr('class', 'axis').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(Math.max(3, Math.floor(W / 90))).tickFormat(d3.utcFormat('%Y')).tickPadding(8)).select('.domain').remove();
+  svg.append('g').attr('class', 'axis').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).tickValues([540, 660, 780, 900]).tickFormat(hm).tickPadding(8)).select('.domain').remove();
   svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(0)).attr('y2', y(0)).style('stroke', 'var(--ink)');
-  const cut = parse('2023-06-26');
-  svg.append('line').attr('x1', x(cut)).attr('x2', x(cut)).attr('y1', m.t).attr('y2', H - m.b).style('stroke', 'var(--ink)').style('stroke-dasharray', '3 3');
-  svg.append('text').attr('x', x(cut) + 6).attr('y', m.t + 12).text('2023.6.26').style('fill', 'var(--ink)');
-  svg.append('g').selectAll('circle').data(rows).join('circle').attr('cx', (r) => x(r.dt)).attr('cy', (r) => y(r.ret_close))
-    .attr('r', (r) => r.group === '반도체·장비' ? 3.8 : 2.6).style('fill', (r) => r.group === '반도체·장비' ? 'var(--acc)' : 'var(--faint)');
+  svg.append('path').attr('d', d3.line().x((r) => x(r.t)).y((r) => y(r.ret))(rs)).attr('fill', 'none').style('stroke', 'var(--ink)').style('stroke-width', 1.6);
+  const top = (a) => a.reduce((p, q) => q.price > p.price ? q : p, a[0]);
+  const p15 = top(rs.filter((r) => r.t <= 555)), pday = top(rs);
+  svg.append('circle').attr('cx', x(pday.t)).attr('cy', y(pday.ret)).attr('r', 5).style('fill', 'var(--acc)');
+  if (p15) svg.append('circle').attr('cx', x(p15.t)).attr('cy', y(p15.ret)).attr('r', 5).style('fill', p15 === pday ? 'var(--acc)' : 'var(--bg)').style('stroke', 'var(--acc)').style('stroke-width', 2);
+  const v = (p) => pct((p / it.offer - 1) * 100, 0);
+  $('#stock-note').textContent = `공모가 ${won(it.offer)}원, 시초가 ${v(it.day_open)}. 15분 안 최고는 ${hm(p15.t)}에 ${pct(p15.ret, 0)}, 하루 최고는 ${hm(pday.t)}에 ${pct(pday.ret, 0)}, 종가는 ${v(it.day_close)}였습니다(공모가 대비).`;
   const tip = addTip(el);
-  const del = d3.Delaunay.from(rows, (r) => x(r.dt), (r) => y(r.ret_close));
   svg.append('rect').attr('x', m.l).attr('y', m.t).attr('width', W - m.l - m.r).attr('height', H - m.t - m.b).attr('fill', 'transparent')
     .on('pointermove', (ev) => {
-      const [px, py] = d3.pointer(ev); const r = rows[del.find(px, py)];
-      tip.innerHTML = `<strong>${esc(r.name)} · ${esc(r.list_date)}</strong><div>공모가 ${won(r.offer)}원, 시초가 ${pct(r.ret_open)}, 종가 ${pct(r.ret_close)}</div><div style="color:var(--mut)">${esc(r.sector)}</div>`;
-      tip.hidden = false;
-      tip.style.left = Math.max(0, Math.min(x(r.dt) + 12, W - tip.offsetWidth - 4)) + 'px';
-      tip.style.top = Math.max(0, y(r.ret_close) - tip.offsetHeight - 10) + 'px';
+      const [px] = d3.pointer(ev), r = rs.filter((q) => q.t <= Math.round(x.invert(px))).at(-1);
+      if (!r) { tip.hidden = true; return; }
+      tip.innerHTML = `<strong>${hm(r.t)}</strong>${won(r.price)}원 (${pct(r.ret)})`; tip.hidden = false;
+      tip.style.left = Math.max(0, Math.min(px + 12, W - tip.offsetWidth - 4)) + 'px'; tip.style.top = '0px';
     }).on('pointerleave', () => { tip.hidden = true; });
-}
-
-function drawMinis() {
-  const box = $('#minis');
-  const items = [...first15].sort((a, b) => b.date.localeCompare(a.date));
-  box.innerHTML = items.map((r, i) => `<div class="mini"><h3>${esc(r.name)} <span>${esc(r.date)} · 공모가 ${won(r.offer)}원</span></h3><div class="chart" id="mini-${i}" role="img" aria-label="${esc(r.name)} 상장 첫날 1분 흐름"></div><p>시초가 ${pct((r.day_open / r.offer - 1) * 100, 0)}. 15분 안 최고는 <span class="acc">${esc(r.high_15m_time)}</span> ${pct((r.high_15m / r.offer - 1) * 100, 0)}, 하루 최고는 <span class="acc">${esc(r.day_high_1m_time)}</span> ${pct((r.day_high_1m / r.offer - 1) * 100, 0)}. 종가 ${pct((r.day_close / r.offer - 1) * 100, 0)}.</p></div>`).join('');
-  const lo = Math.min(0, ...minute.map((r) => r.ret)), hi = Math.max(...minute.map((r) => r.ret));
-  items.forEach((it, i) => {
-    const el = $('#mini-' + i), rs = minute.filter((r) => r.name === it.name);
-    if (!rs.length) return;
-    const W = el.clientWidth, H = 190, m = {t: 10, r: 8, b: 24, l: 44};
-    const x = d3.scaleLinear().domain([540, 930]).range([m.l, W - m.r]);
-    const y = d3.scaleLinear().domain([lo, hi]).nice().range([H - m.b, m.t]);
-    const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H);
-    svg.append('rect').attr('x', x(540)).attr('width', x(555) - x(540)).attr('y', m.t).attr('height', H - m.t - m.b).style('fill', 'var(--band)');
-    svg.append('g').attr('class', 'grid').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(4).tickSize(-(W - m.l - m.r)).tickFormat((v) => (v > 0 ? '+' : '') + v + '%'));
-    svg.append('g').attr('class', 'axis').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).tickValues([540, 660, 780, 900]).tickFormat(hm).tickPadding(6)).select('.domain').remove();
-    svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(0)).attr('y2', y(0)).style('stroke', 'var(--ink)');
-    svg.append('path').attr('d', d3.line().x((r) => x(r.t)).y((r) => y(r.ret))(rs)).attr('fill', 'none').style('stroke', 'var(--ink)').style('stroke-width', 1.4);
-    const first = rs.filter((r) => r.t <= 555);
-    const p15 = first.reduce((a, b) => b.price > a.price ? b : a, first[0]);
-    const pday = rs.reduce((a, b) => b.price > a.price ? b : a, rs[0]);
-    if (p15) svg.append('circle').attr('cx', x(p15.t)).attr('cy', y(p15.ret)).attr('r', 5).style('fill', 'var(--bg)').style('stroke', 'var(--acc)').style('stroke-width', 2);
-    if (pday) svg.append('circle').attr('cx', x(pday.t)).attr('cy', y(pday.ret)).attr('r', 5).style('fill', 'var(--acc)');
-    const tip = addTip(el);
-    svg.append('rect').attr('x', m.l).attr('y', m.t).attr('width', W - m.l - m.r).attr('height', H - m.t - m.b).attr('fill', 'transparent')
-      .on('pointermove', (ev) => {
-        const [px] = d3.pointer(ev); const t = Math.round(x.invert(px));
-        const before = rs.filter((r) => r.t <= t); const r = before[before.length - 1];
-        if (!r) { tip.hidden = true; return; }
-        tip.innerHTML = `<strong>${hm(r.t)}</strong>${won(r.price)}원 (${pct(r.ret)})`;
-        tip.hidden = false;
-        tip.style.left = Math.max(0, Math.min(px + 12, W - tip.offsetWidth - 4)) + 'px'; tip.style.top = '0px';
-      }).on('pointerleave', () => { tip.hidden = true; });
-  });
 }
 
 function drawSemi() {
@@ -279,16 +322,16 @@ function drawSemi() {
     `<tr><td>${esc(r.name)}</td><td>${esc(r.list_date)}</td><td class="l">${esc(r.sector)}</td><td>${won(r.offer)}</td><td>${r.inst_competition == null ? '–' : Math.round(r.inst_competition).toLocaleString('ko-KR') + ':1'}</td>${[r.ret_open, r.ret_high, r.ret_close, r.ret_d20, r.ret_d120].map((v) => `<td>${pct(v)}</td>`).join('')}</tr>`).join('');
 }
 
-function drawCharts() { drawPath(); drawScatter(); drawMinis(); }
+function drawCharts() { drawWhen(); drawPeak(); drawPath(); drawStock(); }
 
 Promise.all(['day1.csv', 'minute.csv', 'first15.csv'].map((f) => fetch(f).then((r) => { if (!r.ok) throw new Error(f); return r.text(); })))
   .then(([a, b, c]) => {
     const P = ['ret_open', 'ret_high', 'ret_close', 'close_vs_open', 'ret_d5', 'ret_d20', 'ret_d60', 'ret_d120', 'ret_d250'];
     ipo = d3.csvParse(a, (r) => { const o = {...r, offer: num(r.offer), inst_competition: num(r.inst_competition)}; for (const k of P) o[k] = num(r[k]) == null ? null : num(r[k]) * 100; return o; });
     const toMin = (t) => { const [h, mm] = t.split(':').map(Number); return h * 60 + mm; };
-    minute = d3.csvParse(b, (r) => ({name: r.name, t: toMin(r.time), price: +r.price, ret: +r.ret * 100}));
-    first15 = d3.csvParse(c, (r) => ({...r, offer: +r.offer, day_open: +r.day_open, price_0915: +r.price_0915, high_15m: +r.high_15m, day_high_1m: +r.day_high_1m, day_high_true: +r.day_high_true, day_close: +r.day_close}));
-    drawHeader(); drawCompare(); legendPath(); drawSemi(); drawCharts();
+    minute = d3.csvParse(b, (r) => ({code: r.code, name: r.name, t: toMin(r.time), price: +r.price, ret: +r.ret * 100}));
+    first15 = d3.csvParse(c, (r) => ({...r, offer: +r.offer, day_open: +r.day_open, price_0915: +r.price_0915, high_15m: +r.high_15m, day_high_1m: +r.day_high_1m, day_high_true: +r.day_high_true, day_close: +r.day_close, high_time: toMin(r.day_high_true_time)}));
+    buildPaths(); drawText(); fillStocks(); legendPath(); drawSemi(); drawCharts();
     let last = 0;
     const ro = new ResizeObserver(() => { const w = $('#path-chart').clientWidth; if (Math.abs(w - last) > 2) { last = w; drawCharts(); } });
     ro.observe($('#path-chart'));

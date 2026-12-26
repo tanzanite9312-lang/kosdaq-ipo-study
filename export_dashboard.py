@@ -24,9 +24,11 @@ f["spac"] = f["name"].str.contains("스팩")
 f = f[~f["spac"]]
 hm = lambda v: f"{int(v):04d}"[:2] + ":" + f"{int(v):04d}"[2:]
 f["high_15m_time"] = f["high_15m_time"].map(hm)
+# 실제 고가 시각(KIS). 네이버만 있는 종목은 1분 체결가 기준 시각으로 대신함
+f["day_high_true_time"] = f["day_high_true_time"].fillna(f["day_high_1m_time"]).map(hm)
 f["day_high_1m_time"] = f["day_high_1m_time"].map(hm)
 f[["code", "name", "date", "offer", "day_open", "price_0915", "high_15m", "high_15m_time", "low_15m",
-   "day_high_1m", "day_high_1m_time", "day_high_true", "day_close"]].to_csv(OUT / "first15.csv", index=False)
+   "day_high_1m", "day_high_1m_time", "day_high_true", "day_high_true_time", "day_close"]].to_csv(OUT / "first15.csv", index=False)
 
 rows = []
 for r in f.itertuples():
