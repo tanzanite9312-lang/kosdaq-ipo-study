@@ -75,6 +75,14 @@ details li{margin-bottom:4px}
     <p class="cap">하루 최고가가 나온 시각별 종목 수, 30분 단위. 최고가는 지나고 나서야 알 수 있어서, 이 시각에 팔면 최고가에 판다는 뜻은 아닙니다.</p>
   </section>
 
+  <section id="rules">
+    <h2>어떤 규칙이든 종가까지 버티는 것보다는 나았다</h2>
+    <p class="body" id="rules-note"></p>
+    <div class="chart" id="rules-chart" role="img" aria-label="매도 규칙별 시초가 대비 결과의 중앙값과 가운데 절반 범위. 값은 아래 표에 있습니다."></div>
+    <p class="cap">시초가에 전부 판 것과 비교한 결과. 점은 중앙값, 선은 가운데 절반의 범위. "고점 −10%"는 그때까지의 최고가에서 10% 떨어지면 다음 1분 가격에 파는 규칙이고, 끝까지 안 떨어지면 종가에 판 것으로 계산했습니다.</p>
+    <div class="scroll"><table id="rules-table"><thead><tr><th>매도 규칙</th><th>중앙값</th><th>평균</th><th>나쁜 쪽 10%</th><th>시초가 매도보다 나았던 종목</th></tr></thead><tbody></tbody></table></div>
+  </section>
+
   <section id="hold">
     <h2>첫날을 넘겨 들고 가면 대체로 더 낮아졌다</h2>
     <p class="body" id="hold-note"></p>
@@ -83,6 +91,13 @@ details li{margin-bottom:4px}
     <p class="cap">공모가 대비 수익률 중앙값. 실선은 코스닥 전체, 점선은 반도체·장비·전자부품 업종. 현행은 2023년 6월 26일 이후 상장. 이름을 누르면 그 선만 남습니다.</p>
     <div class="scroll"><table id="hold-table"><thead><tr><th>판 시점</th><th>전체, 공모가 대비</th><th>전체, 시초가보다 높았던 종목</th><th>반도체·장비, 공모가 대비</th><th>반도체·장비, 시초가보다 높았던 종목</th></tr></thead><tbody></tbody></table></div>
     <p class="cap" id="hold-cap"></p>
+  </section>
+
+  <section id="gap">
+    <h2>시초가가 높게 시작한 종목일수록 이후 더 많이 빠졌다</h2>
+    <p class="body" id="gap-note"></p>
+    <div class="scroll"><table id="gap-table"><thead><tr><th>시초가 (공모가 대비)</th><th>종목 수</th><th>첫날 종가</th><th>5거래일 뒤</th><th>20거래일 뒤</th><th>120거래일 뒤</th></tr></thead><tbody></tbody></table></div>
+    <p class="cap">시초가 대비 수익률 중앙값. 2023년 6월 26일 이후 상장한 코스닥 종목. 종목 수는 첫날 기준이고, 상장한 지 얼마 안 된 종목은 뒤 시점에서 빠집니다.</p>
   </section>
 
   <section id="minute">
@@ -108,6 +123,7 @@ details li{margin-bottom:4px}
       <li>네이버 일봉은 무상증자 등을 반영한 수정주가라서, 공모가도 같은 비율로 수정해 수익률을 계산했습니다.</li>
       <li>2025년 3월 넥스트레이드 출범 이후 2025년 12월 15일까지 상장한 종목은 장중 고가·저가에 정규장 외 거래가 섞였을 수 있습니다.</li>
       <li>첫날 시각별 분석은 1분 데이터가 있는 2025년 12월 16일 이후 상장 종목만 썼습니다. 그 전의 1분 데이터는 구할 수 없었습니다. 새 상장 종목은 매일 자동으로 더해집니다.</li>
+      <li>매도 규칙은 고점 대비 −5, −10, −15, −20, −30%를 시험해 본 뒤 두 개만 실었습니다. 지나간 자료에 맞춰 본 것이라 앞으로도 같다는 뜻은 아닙니다. 우연 여부는 2026년 12월 26일 기준 63개 종목으로 판단했습니다.</li>
       <li>시각별 값은 그 1분의 마지막 체결가입니다. 실제로 판 가격, 수수료, 세금은 반영하지 않았습니다.</li>
       <li>의무보유가 걸린 주식은 해제일 전에 팔 수 없습니다. 이 페이지는 해제일 전후를 따로 분석하지 않았습니다.</li>
       <li>1분 데이터는 각 1분의 마지막 체결가라서, 1분 기준 최고가가 실제 장중 최고가보다 조금 낮을 수 있습니다.</li>
@@ -199,6 +215,50 @@ function drawWhen() {
       tip.hidden = false;
       tip.style.left = (x(c.t) + 12 + tip.offsetWidth > W ? x(c.t) - 12 - tip.offsetWidth : x(c.t) + 12) + 'px'; tip.style.top = '4px';
     }).on('pointerleave', () => { tip.hidden = true; rule.style('display', 'none'); });
+}
+
+// 매도 규칙별 결과 (시초가 = 1)
+let rules = [];
+function buildRules() {
+  const by = d3.group(minute, (r) => r.code);
+  const trail = (a, drop) => { let hi = 1; for (let i = 0; i < a.length; i++) { hi = Math.max(hi, a[i]); if (a[i] <= hi * (1 - drop)) return a[Math.min(i + 1, a.length - 1)]; } return a.at(-1); };
+  const calc = paths.map((p) => {
+    const a = by.get(p.r.code).map((m) => m.price / p.r.day_open), v = (t) => 1 + p.rel.get(t) / 100;
+    const t10 = trail(a, .1);
+    return [v(555), v(600), (1 + v(600)) / 2, t10, (1 + t10) / 2, trail(a, .2), v(CLOSE)];
+  });
+  rules = ['9:15에 전부', '10:00에 전부', '시초가 절반, 10:00 절반', '고점 −10%에 전부', '시초가 절반, 고점 −10% 절반', '고점 −20%에 전부', '종가까지 보유'].map((name, i) => {
+    const x = calc.map((c) => (c[i] - 1) * 100);
+    return {name, med: median(x), mean: d3.mean(x), q1: quant(x, .25), q3: quant(x, .75), p10: quant(x, .1), up: ratio(x, (v) => v > 1e-9)};
+  });
+}
+function drawRulesText() {
+  const end = rules.at(-1), half = rules[4];
+  $('#rules-note').textContent = `같은 ${paths.length}개 종목에 규칙을 똑같이 적용해 봤습니다. 종가까지 보유하면 중앙값 ${pct(end.med, 0)}, 나쁜 쪽 10%는 ${pct(end.p10, 0)} 이하였습니다. 오전에 팔거나 나눠 판 규칙의 평균은 시초가 매도와 몇 % 차이였는데, 종목 수를 감안하면 우연으로도 나올 수 있는 크기입니다. 절반을 시초가에 팔고 나머지를 고점 −10%에 팔면 나쁜 쪽 10%가 ${pct(half.p10, 0)}에 그쳐, 손해 폭은 작은 편이었습니다.`;
+  $('#rules-table tbody').innerHTML = rules.map((r) => `<tr><td>${esc(r.name)}</td><td>${pct(r.med)}</td><td>${pct(r.mean)}</td><td>${pct(r.p10)}</td><td>${share(r.up)}</td></tr>`).join('');
+  const now = pick('현행', '전체'), G = [['+50% 이하', -Infinity, 50], ['+50~150%', 50, 150], ['+150% 초과', 150, Infinity]];
+  const rel = (g, k) => median(g.filter((r) => r[k] != null).map((r) => ((100 + r[k]) / (100 + r.ret_open) - 1) * 100));
+  const rows = G.map(([l, a, b]) => ({l, g: now.filter((r) => r.ret_open > a && r.ret_open <= b)}));
+  $('#gap-table tbody').innerHTML = rows.map(({l, g}) => `<tr><td>${l}</td><td>${g.length}</td>${['ret_close', 'ret_d5', 'ret_d20', 'ret_d120'].map((k) => `<td>${pct(rel(g, k), 0)}</td>`).join('')}</tr>`).join('');
+  $('#gap-note').textContent = `첫날 종가까지의 하락은 어느 구간이든 비슷했지만, 그 뒤로 벌어졌습니다. 공모가보다 150% 넘게 높게 시작한 종목은 20거래일 뒤 시초가보다 ${pct(rel(rows[2].g, 'ret_d20'), 0)}, 50% 이하로 시작한 종목은 ${pct(rel(rows[0].g, 'ret_d20'), 0)}였습니다.`;
+}
+function drawRules() {
+  const el = $('#rules-chart'); el.innerHTML = '';
+  const W = el.clientWidth, small = W < 560, row = small ? 46 : 36, m = {t: 24, r: 24, b: 28, l: small ? 12 : 210}, H = m.t + m.b + row * rules.length;
+  const x = d3.scaleLinear().domain([Math.min(...rules.map((r) => r.q1)), Math.max(...rules.map((r) => r.q3))]).nice().range([m.l, W - m.r]);
+  const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H);
+  svg.append('g').attr('class', 'grid').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(small ? 4 : 6).tickSize(-(H - m.t - m.b)).tickPadding(8).tickFormat((v) => (v > 0 ? '+' : '') + v + '%'));
+  svg.append('line').attr('x1', x(0)).attr('x2', x(0)).attr('y1', m.t).attr('y2', H - m.b).style('stroke', 'var(--ink)');
+  svg.append('text').attr('x', x(0)).attr('y', 14).attr('text-anchor', 'middle').text('시초가 매도').style('fill', 'var(--ink)');
+  const tip = addTip(el);
+  const g = svg.append('g').selectAll('g').data(rules).join('g').attr('transform', (r, i) => `translate(0,${m.t + row * i})`);
+  const cy = small ? 32 : row / 2, col = (r, i) => i === rules.length - 1 ? 'var(--acc)' : 'var(--mut)';
+  g.append('text').attr('x', small ? m.l : 0).attr('y', small ? 17 : cy + 4).text((r) => r.name).style('fill', 'var(--ink)').style('font-size', '13px');
+  g.append('line').attr('x1', (r) => x(r.q1)).attr('x2', (r) => x(r.q3)).attr('y1', cy).attr('y2', cy).style('stroke', col).style('stroke-width', 2);
+  g.append('circle').attr('cx', (r) => x(r.med)).attr('cy', cy).attr('r', 5).style('fill', col).style('stroke', 'var(--bg)').style('stroke-width', 2);
+  g.append('rect').attr('width', W).attr('height', row).attr('fill', 'transparent')
+    .on('pointerenter', (ev, r) => { const i = rules.indexOf(r); tip.innerHTML = `<strong>${esc(r.name)}</strong><div>중앙값 ${pct(r.med)}, 평균 ${pct(r.mean)}</div><div>가운데 절반 ${pct(r.q1, 0)} ~ ${pct(r.q3, 0)}</div>`; tip.hidden = false; tip.style.left = Math.max(0, Math.min(x(r.med) + 14, W - tip.offsetWidth - 4)) + 'px'; const y = m.t + row * i; tip.style.top = (y + row + tip.offsetHeight > H ? y - tip.offsetHeight : y + row) + 'px'; })
+    .on('pointerleave', () => { tip.hidden = true; });
 }
 
 function drawPeak() {
@@ -322,7 +382,7 @@ function drawSemi() {
     `<tr><td>${esc(r.name)}</td><td>${esc(r.list_date)}</td><td class="l">${esc(r.sector)}</td><td>${won(r.offer)}</td><td>${r.inst_competition == null ? '–' : Math.round(r.inst_competition).toLocaleString('ko-KR') + ':1'}</td>${[r.ret_open, r.ret_high, r.ret_close, r.ret_d20, r.ret_d120].map((v) => `<td>${pct(v)}</td>`).join('')}</tr>`).join('');
 }
 
-function drawCharts() { drawWhen(); drawPeak(); drawPath(); drawStock(); }
+function drawCharts() { drawWhen(); drawPeak(); drawRules(); drawPath(); drawStock(); }
 
 Promise.all(['day1.csv', 'minute.csv', 'first15.csv'].map((f) => fetch(f).then((r) => { if (!r.ok) throw new Error(f); return r.text(); })))
   .then(([a, b, c]) => {
@@ -331,7 +391,7 @@ Promise.all(['day1.csv', 'minute.csv', 'first15.csv'].map((f) => fetch(f).then((
     const toMin = (t) => { const [h, mm] = t.split(':').map(Number); return h * 60 + mm; };
     minute = d3.csvParse(b, (r) => ({code: r.code, name: r.name, t: toMin(r.time), price: +r.price, ret: +r.ret * 100}));
     first15 = d3.csvParse(c, (r) => ({...r, offer: +r.offer, day_open: +r.day_open, price_0915: +r.price_0915, high_15m: +r.high_15m, day_high_1m: +r.day_high_1m, day_high_true: +r.day_high_true, day_close: +r.day_close, high_time: toMin(r.day_high_true_time)}));
-    buildPaths(); drawText(); fillStocks(); legendPath(); drawSemi(); drawCharts();
+    buildPaths(); buildRules(); drawText(); drawRulesText(); fillStocks(); legendPath(); drawSemi(); drawCharts();
     let last = 0;
     const ro = new ResizeObserver(() => { const w = $('#path-chart').clientWidth; if (Math.abs(w - last) > 2) { last = w; drawCharts(); } });
     ro.observe($('#path-chart'));
