@@ -89,6 +89,38 @@ def day_minutes(code, ymd):
     return df[["time", "price", "cum_volume", "open", "high", "low", "volume"]].reset_index(drop=True)
 
 
+def adj_ratio(code, ymd):
+    """수정주가/원주가 비율. 분봉은 수정주가로만 나오므로 상장 당시 가격으로 되돌릴 때 사용."""
+    k, s = _keys()
+    close = {}
+    for flag in ("0", "1"):  # 0: 수정주가, 1: 원주가
+        r = requests.get(f"{BASE}/uapi/domestic-stock/v1/quotations/inquire-daily-itemchartprice",
+                         headers={"authorization": f"Bearer {token()}", "appkey": k, "appsecret": s,
+                                  "tr_id": "FHKST03010100", "custtype": "P"},
+                         params={"FID_COND_MRKT_DIV_CODE": "J", "FID_INPUT_ISCD": code,
+                                 "FID_INPUT_DATE_1": ymd, "FID_INPUT_DATE_2": ymd,
+                                 "FID_PERIOD_DIV_CODE": "D", "FID_ORG_ADJ_PRC": flag}, timeout=30)
+        time.sleep(0.12)
+        r.raise_for_status()
+        bar = [b for b in (r.json().get("output2") or []) if b.get("stck_bsop_date") == ymd]
+        if not bar:
+            raise RuntimeError(f"일봉 없음: {code} {ymd}")
+        close[flag] = int(bar[0]["stck_clpr"])
+    return close["0"] / close["1"]
+
+
+def to_raw(df, ratio):
+    """수정주가 분봉 → 상장 당시 원주가·원거래량."""
+    if ratio == 1:
+        return df
+    df = df.copy()
+    for c in ("price", "open", "high", "low"):
+        df[c] = (df[c] / ratio).round().astype(int)
+    df["volume"] = (df["volume"] * ratio).round().astype(int)
+    df["cum_volume"] = df["volume"].cumsum()
+    return df
+
+
 def cmd_probe(code, ymd):
     j = minute_bars(code, ymd, "091500")
     print(json.dumps({k: (v[:3] if isinstance(v, list) else v) for k, v in j.items()}, ensure_ascii=False, indent=1))
@@ -130,6 +162,7 @@ def cmd_ipo(since="2018-01-01"):
                 break
             continue
         miss = 0
+        df = to_raw(df, adj_ratio(r.code, r.ymd))
         df.to_csv(f, index=False)
         offer = float(str(r.confirmed_price or r.offer_price).replace(",", ""))
         hi = df.loc[df["high"].idxmax()]
