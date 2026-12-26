@@ -5,3 +5,4 @@ output/dashboard/db/
 .env
 *.token.json
 .kis_token.json
+CLAUDE.local.md
