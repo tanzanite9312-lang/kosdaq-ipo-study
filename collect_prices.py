@@ -5,6 +5,7 @@
       data/day1_summary.csv   상장 첫날 지표 (공모가 대비)
 """
 import csv, ast, sys, time
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta
 from pathlib import Path
 
@@ -27,15 +28,24 @@ def num(s):
 
 
 def fetch_daily(code, start, end):
+    """캐시가 상장 후 400일을 다 채웠으면 그대로, 아니면 전 기간을 다시 받음 (수정주가 기준이 섞이지 않게)."""
     f = DAILY / f"{code}.csv"
-    if f.exists():
-        return pd.read_csv(f, dtype={"date": str})
+    now = datetime.now()
+    today = (now if now.hour >= 16 else now - timedelta(days=1)).strftime("%Y%m%d")  # 장중 미완성 일봉 제외
+    end = min(end, today)
+    old = pd.read_csv(f, dtype={"date": str}) if f.exists() else None
+    if old is not None and len(old) and old["date"].iloc[-1] >= end:
+        return old
+    if old is not None and len(old) and (now - datetime.strptime(start, "%Y%m%d")).days > 430:
+        return old
     r = requests.get(URL, params=dict(symbol=code, requestType=1, startTime=start,
                                       endTime=end, timeframe="day"),
                      headers={"User-Agent": "Mozilla/5.0"}, timeout=30)
     r.raise_for_status()
     rows = ast.literal_eval(r.text.strip().replace("null", "None"))
     df = pd.DataFrame(rows[1:], columns=["date", "open", "high", "low", "close", "volume", "foreign_pct"])
+    if old is not None and len(df) < len(old):
+        return old  # 상장폐지 등으로 응답이 줄면 기존 자료 유지
     df.to_csv(f, index=False)
     time.sleep(0.3)
     return df
@@ -69,15 +79,22 @@ def load_kis_day1():
 def main():
     uni = load_universe()
     kis = load_kis_day1()
+
+    def load(r):
+        s = r.list_dt.strftime("%Y%m%d")
+        try:
+            return fetch_daily(r.code, s, (r.list_dt + timedelta(days=400)).strftime("%Y%m%d"))
+        except Exception as e:  # noqa
+            f = DAILY / f"{r.code}.csv"
+            print("fail", r.code, r.name, e, "(기존 자료 사용)" if f.exists() else "", file=sys.stderr)
+            return pd.read_csv(f, dtype={"date": str}) if f.exists() else pd.DataFrame()
+
+    with ThreadPoolExecutor(4) as ex:
+        daily = list(ex.map(load, uni.itertuples()))
     out = []
     for i, r in enumerate(uni.itertuples()):
         start = r.list_dt.strftime("%Y%m%d")
-        end = (r.list_dt + timedelta(days=400)).strftime("%Y%m%d")
-        try:
-            px = fetch_daily(r.code, start, end)
-        except Exception as e:  # noqa
-            print("fail", r.code, r.name, e, file=sys.stderr)
-            px = pd.DataFrame()
+        px = daily[i]
         rec = dict(code=r.code, name=r.name, list_date=r.list_dt.date().isoformat(),
                    sector=r.sector, underwriter=r.underwriter, offer=r.offer,
                    inst_competition=num(r.inst_competition), lockup_commit=num(r.lockup_commit),

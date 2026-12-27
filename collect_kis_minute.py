@@ -195,6 +195,8 @@ def cmd_ipo(since="2018-01-01"):
     summ_f = DATA / "minute_first15.csv"
     summ = pd.read_csv(summ_f, dtype=str).to_dict("records") if summ_f.exists() else []
     done = {(s["code"], s["date"]) for s in summ if s.get("source") == "KIS"}  # 네이버로 받은 종목은 KIS로 교체
+    if datetime.now().strftime("%H%M") < "1540":  # 오늘 상장 종목은 장이 끝난 뒤에만
+        d = d[d["ymd"] < date.today().strftime("%Y%m%d")]
     miss = 0
     for r in d.sort_values("ymd", ascending=False).itertuples():
         f = MIN / f"{r.code}_{r.ymd}.csv"

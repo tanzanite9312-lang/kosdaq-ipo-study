@@ -6,7 +6,7 @@
       data/minute_first15.csv            상장일 09:00~09:15 요약
 """
 import ast, sys
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 from pathlib import Path
 
 import pandas as pd
@@ -98,5 +98,7 @@ if __name__ == "__main__":
         lo = (date.today() - timedelta(days=10)).strftime("%Y/%m/%d")
         hi = date.today().strftime("%Y/%m/%d")
         sel = lst[(lst.list_date >= lo) & (lst.list_date <= hi)]
+        if datetime.now().strftime("%H%M") < "1540":  # 오늘 상장 종목은 장이 끝난 뒤에만
+            sel = sel[sel.list_date < hi]
         targets = [(r.code, r.list_date.replace("/", "")) for r in sel.itertuples()]
     main(targets)

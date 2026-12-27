@@ -1,5 +1,7 @@
 """38커뮤니케이션 신규상장 목록 + 상세정보 수집 (2018-01-01 이후).
 
+사용: python collect_ipo.py          # 전체 (처음만, 느림)
+      python collect_ipo.py update   # 새 종목·최근 종목만
 출력:
   data/ipo_list_raw.csv     목록 페이지 원자료 (전 시장)
   data/ipo_detail.csv       상세 페이지 파싱 결과
@@ -7,7 +9,7 @@
 import csv, re, ssl, sys, time, html
 from pathlib import Path
 
-import subprocess
+import urllib.request
 
 BASE = "https://www.38.co.kr/html/fund/index.htm"
 START = "2018/01/01"
@@ -19,11 +21,11 @@ CACHE.mkdir(exist_ok=True)
 
 def fetch(url):
     # 38.co.kr 서버가 오래된 DH 키를 써서 OpenSSL 기본 보안수준에서 거부됨 (인증서 검증은 유지)
-    r = subprocess.run(["curl", "-sf", "-m", "30", "--ciphers", "DEFAULT@SECLEVEL=0",
-                        "-A", "Mozilla/5.0", url], capture_output=True)
-    if r.returncode:
-        raise RuntimeError(f"curl exit {r.returncode}")
-    return r.stdout
+    ctx = ssl.create_default_context()
+    ctx.set_ciphers("DEFAULT@SECLEVEL=0")
+    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+    with urllib.request.urlopen(req, timeout=30, context=ctx) as r:
+        return r.read()
 
 
 def get(url, cache_name):
@@ -129,7 +131,36 @@ def collect_detail(rows):
     return out
 
 
+def update():
+    """목록 앞쪽만 다시 받고, 상세는 새 종목과 최근 10일 상장 종목만 다시 받아 기존 파일에 합침."""
+    from datetime import date, timedelta
+    from collect_minute import refresh_list
+    refresh_list()
+    with open(DATA / "ipo_list_raw.csv", encoding="utf-8-sig") as f:
+        rows = [r for r in csv.DictReader(f) if r["list_date"] >= START]
+    with open(DATA / "ipo_detail.csv", encoding="utf-8-sig") as f:
+        old = {r["no"]: r for r in csv.DictReader(f)}
+    recent = (date.today() - timedelta(days=10)).strftime("%Y/%m/%d")
+    out, n = [], 0
+    for r in rows:
+        d = old.get(r["no"])
+        if d is None or r["list_date"] >= recent or d["list_date"] != r["list_date"]:
+            txt = fetch(f"{BASE}?o=v&no={r['no']}&l=").decode("cp949", errors="replace")
+            new = parse_detail(txt)
+            if new["market"] or d is None:  # 빈 응답으로 기존 값을 덮지 않음
+                d, n = new, n + 1
+        out.append({**d, **r})
+    fields = list(rows[0]) + [k for k in FIELDS if k not in rows[0]]
+    with open(DATA / "ipo_detail.csv", "w", newline="", encoding="utf-8-sig") as f:
+        w = csv.DictWriter(f, fieldnames=fields)
+        w.writeheader(); w.writerows(out)
+    print(f"상세 {n}건 갱신, 전체 {len(out)}건", file=sys.stderr)
+
+
 if __name__ == "__main__":
+    if sys.argv[1:] == ["update"]:
+        update()
+        sys.exit()
     rows = collect_list()
     print(len(rows), "listings since", START, file=sys.stderr)
     collect_detail(rows)
