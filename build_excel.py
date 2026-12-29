@@ -51,7 +51,7 @@ def fmt(ws, pct_headers):
 
 def main():
     s = pd.read_csv(DATA / "day1_summary.csv", dtype={"code": str}).dropna(subset=["ret_open"])
-    s = s.sort_values("list_date", ascending=False)
+    s = s.sort_values(["list_date", "code"], ascending=[False, True])
     semi = s[s.sector.str.contains(SEMI, na=False)]
 
     tbl = pd.concat({

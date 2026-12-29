@@ -14,7 +14,7 @@ s["group"] = s["sector"].str.contains(SEMI, na=False).map({True: "반도체·장
 cols = ["code", "name", "list_date", "regime", "group", "sector", "underwriter", "offer",
         "inst_competition", "lockup_commit", "d1_open", "d1_close", "ret_open", "ret_high", "ret_close",
         "close_vs_open", "ret_d5", "ret_d20", "ret_d60", "ret_d120", "ret_d250"]
-out = s[cols].sort_values("list_date", ascending=False)
+out = s[cols].sort_values(["list_date", "code"], ascending=[False, True])
 out[[c for c in cols if c.startswith("ret_") or c == "close_vs_open"]] = out[[c for c in cols if c.startswith("ret_") or c == "close_vs_open"]].round(4)
 out.to_csv(OUT / "day1.csv", index=False)
 

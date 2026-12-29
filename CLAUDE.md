@@ -34,7 +34,7 @@ python export_dashboard.py     # output/dashboard/*.csv → docs/*.csv (공유 �
 `docs/index.html`은 같은 폴더의 CSV를 fetch로 읽음 (로컬 확인: `cd docs && python -m http.server`).
 
 ## 자동화
-- Claude 클라우드 예약 작업 "코스닥 신규상장 15분 데이터 수집": 평일 17:47 KST, `collect_minute.py` → 엑셀·docs 갱신 → main에 push.
+- Claude 클라우드 예약 작업 "코스닥 신규상장 15분 데이터 수집": 평일 17:47 KST, `update.py`(KIS 제외) → 점검을 통과하면 main에 push. KIS 단계는 클라우드에서 안 되므로 가끔 이 PC에서 `python update.py`.
   로컬에서 작업하기 전에는 항상 `git pull`.
 
 ## 비밀 정보

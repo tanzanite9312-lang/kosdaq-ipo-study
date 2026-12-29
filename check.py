@@ -73,6 +73,9 @@ def private():
 def main():
     bad = []
     for label, fn in (("첫날 가격", prices), ("1분 데이터", minutes), ("페이지 파일", page), ("비공개 단어", private)):
+        if fn is private and not (ROOT / ".private_words").exists():
+            print(f"건너뜀      {label} (.private_words 없음)")
+            continue
         r = fn()
         print(f"{'문제 ' + str(len(r)) + '건' if r else '정상':8} {label}")
         bad += r

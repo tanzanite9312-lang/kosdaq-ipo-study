@@ -135,7 +135,8 @@ def main():
         out.append(rec)
         if i % 100 == 0:
             print(f"{i}/{len(uni)} {r.name}", file=sys.stderr)
-    pd.DataFrame(out).to_csv(DATA / "day1_summary.csv", index=False, encoding="utf-8-sig")
+    # 실행 환경(Windows/Linux)에 따라 끝자리가 달라지지 않게 반올림
+    pd.DataFrame(out).round(8).to_csv(DATA / "day1_summary.csv", index=False, encoding="utf-8-sig")
     print(len(out), "stocks", file=sys.stderr)
 
 
