@@ -6,11 +6,13 @@
       data/minute_first15.csv            상장일 09:00~09:15 요약
 """
 import ast, sys
-from datetime import date, datetime, timedelta
+from datetime import timedelta
 from pathlib import Path
 
 import pandas as pd
 import requests
+
+import kst
 
 DATA = Path(__file__).parent / "data"
 MIN = DATA / "minute"
@@ -95,10 +97,10 @@ if __name__ == "__main__":
     else:
         refresh_list()
         lst = pd.read_csv(DATA / "ipo_list_raw.csv", dtype=str)
-        lo = (date.today() - timedelta(days=10)).strftime("%Y/%m/%d")
-        hi = date.today().strftime("%Y/%m/%d")
+        lo = (kst.today() - timedelta(days=10)).strftime("%Y/%m/%d")
+        hi = kst.today().strftime("%Y/%m/%d")
         sel = lst[(lst.list_date >= lo) & (lst.list_date <= hi)]
-        if datetime.now().strftime("%H%M") < "1540":  # 오늘 상장 종목은 장이 끝난 뒤에만
+        if kst.now().strftime("%H%M") < "1540":  # 오늘 상장 종목은 장이 끝난 뒤에만
             sel = sel[sel.list_date < hi]
         targets = [(r.code, r.list_date.replace("/", "")) for r in sel.itertuples()]
     main(targets)

@@ -11,6 +11,8 @@ from pathlib import Path
 
 import urllib.request
 
+import kst
+
 BASE = "https://www.38.co.kr/html/fund/index.htm"
 START = "2018/01/01"
 DATA = Path(__file__).parent / "data"
@@ -133,14 +135,14 @@ def collect_detail(rows):
 
 def update():
     """목록 앞쪽만 다시 받고, 상세는 새 종목과 최근 10일 상장 종목만 다시 받아 기존 파일에 합침."""
-    from datetime import date, timedelta
+    from datetime import timedelta
     from collect_minute import refresh_list
     refresh_list()
     with open(DATA / "ipo_list_raw.csv", encoding="utf-8-sig") as f:
         rows = [r for r in csv.DictReader(f) if r["list_date"] >= START]
     with open(DATA / "ipo_detail.csv", encoding="utf-8-sig") as f:
         old = {r["no"]: r for r in csv.DictReader(f)}
-    recent = (date.today() - timedelta(days=10)).strftime("%Y/%m/%d")
+    recent = (kst.today() - timedelta(days=10)).strftime("%Y/%m/%d")
     out, n = [], 0
     for r in rows:
         d = old.get(r["no"])

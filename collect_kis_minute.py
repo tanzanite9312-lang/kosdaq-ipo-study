@@ -15,11 +15,13 @@
       data/minute_first15.csv 갱신 (collect_minute.first15 사용)
 """
 import json, os, sys, time
-from datetime import date, datetime, timedelta
+from datetime import datetime, timedelta
 from pathlib import Path
 
 import pandas as pd
 import requests
+
+import kst
 
 ROOT = Path(__file__).parent
 DATA = ROOT / "data"
@@ -133,7 +135,7 @@ def cmd_probe(code, ymd):
 def cmd_depth(code):
     """며칠 전까지 1분 데이터가 나오는지: 30일, 90일, 180일, 1년, 2년, 3년 전 영업일 시도."""
     for days in (30, 90, 180, 365, 540, 730, 1095, 1500, 2200, 3000):
-        d = date.today() - timedelta(days=days)
+        d = kst.today() - timedelta(days=days)
         while d.weekday() >= 5:
             d -= timedelta(days=1)
         ymd = d.strftime("%Y%m%d")
@@ -150,7 +152,7 @@ def cmd_day1():
     old = pd.read_csv(f, dtype={"code": str, "date": str}) if f.exists() else pd.DataFrame(columns=["code", "date"])
     done = set(zip(old["code"], old["date"]))
     todo = [(r.code, r.list_dt.strftime("%Y%m%d"), r.name) for r in load_universe().itertuples()]
-    settled = (date.today() - timedelta(days=7)).strftime("%Y%m%d")  # 최근 며칠은 일봉 종가에 시간외가 섞여 제외 (분봉 값 사용)
+    settled = (kst.today() - timedelta(days=7)).strftime("%Y%m%d")  # 최근 며칠은 일봉 종가에 시간외가 섞여 제외 (분봉 값 사용)
     todo = [t for t in todo if t[:2] not in done and t[1] <= settled]
     (k, s), tok, lock, slot = _keys(), token(), threading.Lock(), [0.0]
 
@@ -191,12 +193,12 @@ def cmd_ipo(since="2018-01-01"):
     d = pd.read_csv(DATA / "ipo_detail.csv", dtype=str)
     d = d[d["market"].str.contains("코스닥", na=False) & ~d["name"].str.contains("스팩|기업인수목적", na=False)]
     d["ymd"] = d["list_date"].str.replace("/", "")
-    d = d[(d["list_date"] >= since.replace("-", "/")) & (d["ymd"] <= date.today().strftime("%Y%m%d"))]
+    d = d[(d["list_date"] >= since.replace("-", "/")) & (d["ymd"] <= kst.today().strftime("%Y%m%d"))]
     summ_f = DATA / "minute_first15.csv"
     summ = pd.read_csv(summ_f, dtype=str).to_dict("records") if summ_f.exists() else []
     done = {(s["code"], s["date"]) for s in summ if s.get("source") == "KIS"}  # 네이버로 받은 종목은 KIS로 교체
-    if datetime.now().strftime("%H%M") < "1540":  # 오늘 상장 종목은 장이 끝난 뒤에만
-        d = d[d["ymd"] < date.today().strftime("%Y%m%d")]
+    if kst.now().strftime("%H%M") < "1540":  # 오늘 상장 종목은 장이 끝난 뒤에만
+        d = d[d["ymd"] < kst.today().strftime("%Y%m%d")]
     miss = 0
     for r in d.sort_values("ymd", ascending=False).itertuples():
         f = MIN / f"{r.code}_{r.ymd}.csv"

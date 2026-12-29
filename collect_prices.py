@@ -4,13 +4,15 @@
 출력: data/daily/{code}.csv   상장일 ~ 상장일+400일 일봉
       data/day1_summary.csv   상장 첫날 지표 (공모가 대비)
 """
-import csv, ast, sys, time
+import ast, sys, time
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta
 from pathlib import Path
 
 import pandas as pd
 import requests
+
+import kst
 
 DATA = Path(__file__).parent / "data"
 DAILY = DATA / "daily"
@@ -30,7 +32,7 @@ def num(s):
 def fetch_daily(code, start, end):
     """캐시가 상장 후 400일을 다 채웠으면 그대로, 아니면 전 기간을 다시 받음 (수정주가 기준이 섞이지 않게)."""
     f = DAILY / f"{code}.csv"
-    now = datetime.now()
+    now = kst.now()
     today = (now if now.hour >= 16 else now - timedelta(days=1)).strftime("%Y%m%d")  # 장중 미완성 일봉 제외
     end = min(end, today)
     old = pd.read_csv(f, dtype={"date": str}) if f.exists() else None
@@ -56,7 +58,7 @@ def load_universe():
     df = df[df["market"].str.contains("코스닥", na=False)]
     df = df[~df["name"].str.contains("스팩|기업인수목적", na=False)]
     df["list_dt"] = pd.to_datetime(df["list_date"], format="%Y/%m/%d")
-    df = df[df["list_dt"] <= pd.Timestamp.today().normalize()]
+    df = df[df["list_dt"] <= pd.Timestamp(kst.today())]
     df["offer"] = df["confirmed_price"].map(num).fillna(df["offer_price"].map(num))
     return df
 
